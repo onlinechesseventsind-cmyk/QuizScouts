@@ -1,0 +1,95 @@
+/* =========================================================
+   Little Learners — design tokens
+   A warm, playful palette: sky blue, soft yellow, leaf green
+   and warm orange on a creamy paper background.
+   ========================================================= */
+
+:root {
+  /* This playful pastel palette is designed for light mode only. */
+  color-scheme: only light;
+
+  /* Sky */
+  --sky-50: #f0f9ff;
+  --sky-100: #dcf1fc;
+  --sky-200: #b9e3f8;
+  --sky-300: #8fd3f0;
+  --sky-500: #3aa6dd;
+  --sky-600: #1f8ac4;
+  --sky-700: #176e9e;
+  --sky-900: #124b6a;
+
+  /* Sun */
+  --sun-100: #fff4cf;
+  --sun-200: #ffe9a8;
+  --sun-300: #ffe08a;
+  --sun-500: #ffd166;
+  --sun-600: #f0b93a;
+  --sun-700: #b98613;
+
+  /* Leaf */
+  --leaf-50: #f1fbf2;
+  --leaf-100: #e8f8ea;
+  --leaf-200: #cdefd2;
+  --leaf-300: #a8e0b0;
+  --leaf-500: #6bcb77;
+  --leaf-600: #3f9e52;
+  --leaf-700: #2c7a3d;
+
+  /* Orange */
+  --orange-50: #fff8f2;
+  --orange-100: #fff0e3;
+  --orange-200: #ffdcc2;
+  --orange-300: #ffc69b;
+  --orange-500: #f08a3c;
+  --orange-600: #d9661f;
+  --orange-700: #a94a12;
+
+  /* Neutrals */
+  --cream: #fffbf3;
+  --cream-deep: #fdf4e6;
+  --paper: #ffffff;
+  --ink: #22354c;
+  --ink-soft: #5a6e85;
+  --ink-faint: #8a9baf;
+  --line: #e6eef6;
+  --line-strong: #d2e1ee;
+  --mist: #f6fafd;
+
+  /* Semantic */
+  --success: var(--leaf-600);
+  --warning: var(--sun-600);
+  --focus: #176e9e;
+
+  /* Radii */
+  --radius-xs: 10px;
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 36px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(34, 53, 76, 0.06);
+  --shadow-sm: 0 2px 10px rgba(34, 53, 76, 0.06);
+  --shadow-md: 0 14px 30px -18px rgba(34, 53, 76, 0.28);
+  --shadow-lg: 0 28px 56px -26px rgba(34, 53, 76, 0.32);
+  --shadow-pop: 0 24px 60px -18px rgba(34, 53, 76, 0.38);
+
+  /* Typography */
+  --font-display: 'Baloo 2', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Layout */
+  --container: 1160px;
+  --gutter: clamp(1.1rem, 4vw, 2.5rem);
+  --header-h: 74px;
+
+  /* Motion */
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --speed-fast: 140ms;
+  --speed-med: 260ms;
+
+  /* Stones */
+  --stone-size: clamp(3.4rem, 9.5vw, 4.6rem);
+}

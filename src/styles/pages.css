@@ -1,0 +1,441 @@
+/* =========================================================
+   Shared page patterns: sub-page hero, filters, progress bar,
+   modals, notices and the 404 page.
+   ========================================================= */
+
+.page {
+  padding-bottom: clamp(1rem, 3vw, 2rem);
+}
+
+.page-hero {
+  position: relative;
+  padding-block: clamp(2.2rem, 5vw, 3.6rem) clamp(1rem, 2.5vw, 1.6rem);
+  overflow: hidden;
+}
+
+.page-hero__inner {
+  max-width: 760px;
+  margin-inline: auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.page-hero h1 {
+  font-size: clamp(2rem, 4.6vw, 3.1rem);
+  font-weight: 800;
+}
+
+.page-hero p {
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: clamp(1rem, 1.7vw, 1.12rem);
+  max-width: 58ch;
+}
+
+.block-title {
+  font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+  margin-bottom: 0.85rem;
+}
+
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.block-head .block-title {
+  margin-bottom: 0;
+}
+
+.tiny-note {
+  margin-top: 0.7rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------ Filter row */
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.85rem;
+  padding: 0.55rem 0.6rem 0.55rem 1.05rem;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--line);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color var(--speed-fast) ease, border-color var(--speed-fast) ease,
+    color var(--speed-fast) ease, transform var(--speed-fast) ease;
+}
+
+.filter-chip:hover {
+  border-color: var(--sky-200);
+  color: var(--sky-700);
+  background: var(--sky-50);
+}
+
+.filter-chip:active {
+  transform: translateY(1px);
+}
+
+.filter-chip.is-active {
+  background: var(--sky-600);
+  border-color: var(--sky-600);
+  color: #fff;
+  box-shadow: 0 3px 0 #145e88;
+}
+
+.filter-chip__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.55rem;
+  height: 1.55rem;
+  padding-inline: 0.35rem;
+  border-radius: var(--radius-pill);
+  background: var(--mist);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.filter-chip.is-active .filter-chip__count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.filter-result {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-bottom: 1.4rem;
+}
+
+.filter-result svg {
+  color: var(--sun-600);
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------ Progress bar */
+.progress {
+  width: 100%;
+}
+
+.progress__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  margin-bottom: 0.35rem;
+}
+
+.progress__value {
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.progress__track {
+  width: 100%;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--mist);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.progress--sm .progress__track {
+  height: 9px;
+}
+
+.progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sky-500);
+  transition: width 420ms var(--ease-soft);
+  min-width: 0;
+}
+
+.progress--leaf .progress__fill {
+  background: var(--leaf-500);
+}
+
+.progress--sun .progress__fill {
+  background: var(--sun-500);
+}
+
+.progress--orange .progress__fill {
+  background: var(--orange-500);
+}
+
+/* ------------------------------------------------ Notice & empty banner */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--leaf-100);
+  border: 1px solid var(--leaf-200);
+  color: var(--leaf-700);
+  font-weight: 800;
+}
+
+.empty-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  background: var(--sun-100);
+  border: 1px solid var(--sun-200);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.2rem, 3vw, 1.75rem);
+}
+
+.empty-banner h2 {
+  font-size: clamp(1.3rem, 2.6vw, 1.7rem);
+  margin-bottom: 0.25rem;
+}
+
+.empty-banner p {
+  color: #5b431a;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------ Confetti */
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.confetti__piece {
+  position: absolute;
+  top: -24px;
+  border-radius: 3px;
+  opacity: 0;
+  animation-name: confetti-fall;
+  animation-timing-function: ease-in;
+  animation-iteration-count: infinite;
+}
+
+.confetti__piece.is-round {
+  border-radius: 50%;
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, -20px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift, 20px), 520px, 0) rotate(520deg);
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------ Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(34, 53, 76, 0.42);
+  animation: fade-in 0.18s ease both;
+}
+
+.modal-card {
+  position: relative;
+  width: min(100%, 430px);
+  background: var(--paper);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.5rem, 4vw, 2.1rem);
+  text-align: center;
+  box-shadow: var(--shadow-pop);
+  animation: pop-in 0.22s var(--ease-bounce) both;
+}
+
+.modal-card__close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  border: 0;
+  background: var(--mist);
+  color: var(--ink-soft);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.modal-card__close:hover {
+  background: var(--sky-100);
+  color: var(--sky-700);
+}
+
+.modal-card__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  background: var(--orange-100);
+  color: var(--orange-700);
+  margin-bottom: 0.8rem;
+}
+
+.modal-card h2 {
+  font-size: 1.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.modal-card p {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.modal-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ------------------------------------------------ Game loading */
+.game-loading {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--ink-soft);
+  background: var(--cream);
+  text-align: center;
+  padding: 1.5rem;
+}
+
+.game-loading__spinner {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 5px solid var(--sky-100);
+  border-top-color: var(--orange-500);
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ------------------------------------------------ 404 */
+.notfound {
+  padding-block: clamp(2.5rem, 7vw, 5rem);
+}
+
+.notfound__inner {
+  max-width: 560px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.notfound__art {
+  display: grid;
+  place-items: center;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: var(--sky-100);
+  margin-bottom: 1rem;
+}
+
+.notfound__code {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: 0.14em;
+  color: var(--orange-600);
+  text-transform: uppercase;
+}
+
+.notfound h1 {
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  margin: 0.3rem 0 0.7rem;
+}
+
+.notfound p:not(.notfound__code) {
+  color: var(--ink-soft);
+  font-weight: 600;
+  margin-bottom: 1.4rem;
+}
+
+.notfound__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}

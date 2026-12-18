@@ -1,0 +1,23 @@
+{
+  "name": "little-learners",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Little Learners - a playful educational games platform for kids (Nursery to Class 6). First game: Hanuman's Word Jump.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "framer-motion": "^11.15.0",
+    "lucide-react": "^0.469.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}

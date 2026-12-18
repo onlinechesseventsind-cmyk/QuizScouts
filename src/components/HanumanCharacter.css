@@ -1,0 +1,150 @@
+.hanuman {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  line-height: 0;
+  vertical-align: middle;
+  filter: drop-shadow(0 10px 12px rgba(34, 53, 76, 0.16));
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hanuman svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* gentle idle bob on the whole character, driven by the parent where needed */
+.hanuman--idle,
+.hanuman--happy {
+  animation: hanuman-bob 3.2s ease-in-out infinite;
+}
+
+.hanuman__tail {
+  transform-origin: 154px 182px;
+  animation: hanuman-tail 2.6s ease-in-out infinite;
+}
+
+.hanuman--celebrate .hanuman__tail {
+  animation-duration: 0.9s;
+}
+
+@keyframes hanuman-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -4px;
+  }
+}
+
+@keyframes hanuman-tail {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-9deg);
+  }
+}
+
+/* sparkles for celebrate */
+.hanuman__spark {
+  position: absolute;
+  font-size: 0.24em;
+  line-height: 1;
+  color: var(--sun-500);
+  text-shadow: 0 1px 0 #fff;
+  animation: hanuman-spark 1.3s ease-in-out infinite;
+}
+
+.hanuman__spark--1 {
+  top: 10%;
+  left: 4%;
+  font-size: 0.28em;
+  color: var(--orange-500);
+}
+
+.hanuman__spark--2 {
+  top: 2%;
+  right: 6%;
+  animation-delay: 0.25s;
+}
+
+.hanuman__spark--3 {
+  top: 30%;
+  right: 0;
+  font-size: 0.2em;
+  color: var(--sky-500);
+  animation-delay: 0.5s;
+}
+
+@keyframes hanuman-spark {
+  0%,
+  100% {
+    transform: scale(0.7) rotate(0deg);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.15) rotate(18deg);
+    opacity: 1;
+  }
+}
+
+/* little water drops for the gentle splash */
+.hanuman__drop {
+  position: absolute;
+  width: 0.07em;
+  height: 0.07em;
+  background: #62bce9;
+  border-radius: 0 50% 50% 50%;
+  transform: rotate(45deg);
+  animation: hanuman-drop 0.65s ease-out infinite;
+}
+
+.hanuman__drop--1 {
+  top: 22%;
+  left: 16%;
+}
+
+.hanuman__drop--2 {
+  top: 10%;
+  right: 20%;
+  animation-delay: 0.15s;
+  background: #8fd3f0;
+}
+
+.hanuman__drop--3 {
+  top: 34%;
+  right: 8%;
+  animation-delay: 0.3s;
+}
+
+@keyframes hanuman-drop {
+  0% {
+    transform: translateY(4px) rotate(45deg) scale(0.6);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14px) rotate(45deg) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hanuman,
+  .hanuman__tail,
+  .hanuman__spark,
+  .hanuman__drop {
+    animation: none;
+  }
+
+  .hanuman__drop {
+    opacity: 0.8;
+  }
+}
