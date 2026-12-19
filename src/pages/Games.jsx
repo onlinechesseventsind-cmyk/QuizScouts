@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Gamepad2, Sparkles } from 'lucide-react';
 import GameGrid from '../components/GameGrid';
-import { GAME_CATEGORIES, GAMES, AVAILABLE_GAMES } from '../data/games';
+import { GAME_CATEGORIES, GAMES, AVAILABLE_GAMES } from '../games/registry';
 
 export default function Games() {
   const [category, setCategory] = useState('All');
@@ -20,6 +20,7 @@ export default function Games() {
   );
 
   const upcomingCount = GAMES.length - AVAILABLE_GAMES.length;
+  const playableBlurb = AVAILABLE_GAMES.map((game) => game.libraryBlurb).join(', or ');
 
   return (
     <div className="page">
@@ -30,9 +31,8 @@ export default function Games() {
           </span>
           <h1>The Games Library</h1>
           <p>
-            {AVAILABLE_GAMES.length} games are ready to play today — help Hanuman spell words across
-            the river, or catch falling fruit in Fruit Catcher Math. {upcomingCount} more games are on
-            their way.
+            {AVAILABLE_GAMES.length} games are ready to play today — {playableBlurb}.{' '}
+            {upcomingCount} more games are on their way.
           </p>
         </div>
       </section>

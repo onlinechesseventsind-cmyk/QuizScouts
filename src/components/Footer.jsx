@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Heart, Sun } from 'lucide-react';
-import { AVAILABLE_GAMES } from '../data/games';
+import { AVAILABLE_GAMES } from '../games/registry';
 
 export default function Footer() {
   const year = new Date().getFullYear();

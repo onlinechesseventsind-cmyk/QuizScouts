@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, KeyRound, LockOpen, Sparkles, Sun, Volume2, VolumeX } from 'lucide-react';
 import HanumanCharacter from '../../components/HanumanCharacter';
 import LevelCard from '../../components/LevelCard';
-import { LEVELS, maxStarsForLevel } from '../../data/levels';
+import { LEVELS, maxStarsForLevel } from './levels';
 import { useGameProgress } from '../../hooks/useGameProgress';
 import { useSound } from '../../hooks/useSound';
 

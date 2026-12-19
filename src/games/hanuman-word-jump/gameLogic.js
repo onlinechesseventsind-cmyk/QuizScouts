@@ -1,5 +1,5 @@
 import { clamp, sample, shuffle } from '../../utils/gameHelpers.js';
-import { MAX_STONES } from '../../data/levels.js';
+import { MAX_STONES } from './levels';
 import { getWordPool } from './wordData.js';
 
 /**

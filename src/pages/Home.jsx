@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import GameGrid from '../components/GameGrid';
 import HanumanCharacter from '../components/HanumanCharacter';
-import { GAMES, AVAILABLE_GAMES } from '../data/games';
+import { GAMES, AVAILABLE_GAMES } from '../games/registry';
 import { useGameProgress } from '../hooks/useGameProgress';
 
 const FEATURES = [
@@ -46,9 +46,9 @@ const STEPS = [
 
 export default function Home() {
   const { progress } = useGameProgress();
-  const availableGame = AVAILABLE_GAMES[0];
-  const fruitGame = AVAILABLE_GAMES.find((game) => game.id === 'fruit-catcher-math');
   const upcomingCount = GAMES.length - AVAILABLE_GAMES.length;
+  const adventureWord = AVAILABLE_GAMES.length === 2 ? 'both adventures' : 'all adventures';
+  const ctaIdeas = AVAILABLE_GAMES.map((game) => game.homeCta).join(', or ');
 
   const stats = [
     { icon: BookOpen, label: 'Words spelled', value: progress.totalWords, tone: 'sky' },
@@ -217,29 +217,31 @@ export default function Home() {
       </section>
 
       {/* ------------------------------------------------ CTA */}
-      {availableGame && (
+      {AVAILABLE_GAMES.length > 0 && (
         <section className="section section--tight" aria-labelledby="cta-heading">
           <div className="container">
             <div className="cta-band">
               <div className="cta-band__copy">
-                <span className="chip chip--sun">🍎 Two adventures ready to play</span>
+                <span className="chip chip--sun">
+                  🍎 {AVAILABLE_GAMES.length === 2 ? 'Two adventures' : `${AVAILABLE_GAMES.length} adventures`}{' '}
+                  ready to play
+                </span>
                 <h2 id="cta-heading">Pick a game and learn through play!</h2>
                 <p>
-                  Help Hanuman spell words across the river, or catch falling fruit to solve math
-                  puzzles — both adventures are ready whenever you are.
+                  {ctaIdeas} — {adventureWord} are ready whenever you are.
                 </p>
               </div>
               <div className="cta-band__actions">
-                {availableGame && (
-                  <Link to={availableGame.route} className="btn btn--primary btn--lg">
-                    Play {availableGame.name} <ArrowRight size={20} aria-hidden="true" />
+                {AVAILABLE_GAMES.map((game, index) => (
+                  <Link
+                    key={game.id}
+                    to={game.route}
+                    className={`btn ${index === 0 ? 'btn--primary' : 'btn--ghost'} btn--lg`}
+                  >
+                    Play {game.name}
+                    {index === 0 && <ArrowRight size={20} aria-hidden="true" />}
                   </Link>
-                )}
-                {fruitGame && (
-                  <Link to={fruitGame.route} className="btn btn--ghost btn--lg">
-                    Play {fruitGame.name}
-                  </Link>
-                )}
+                ))}
               </div>
               <span className="cta-band__art" aria-hidden="true">
                 <HanumanCharacter mood="celebrate" size={150} />

@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import Confetti from '../../components/Confetti';
 import HanumanCharacter from '../../components/HanumanCharacter';
-import { getLevel } from '../../data/levels';
+import { getLevel } from './levels';
 import { useGameProgress } from '../../hooks/useGameProgress';
 import { useSound } from '../../hooks/useSound';
 

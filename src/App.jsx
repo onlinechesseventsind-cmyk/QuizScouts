@@ -9,7 +9,7 @@ import About from './pages/About';
 import NotFound from './pages/NotFound';
 import { SoundProvider } from './hooks/useSound';
 import { ProgressProvider } from './hooks/useGameProgress';
-import { getGameById } from './data/games';
+import { getGameById } from './games/registry';
 
 /** Every page change starts at the top (except in-page #anchors). */
 function ScrollToTop() {

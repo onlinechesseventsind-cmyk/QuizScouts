@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock3, Play } from 'lucide-react';
-import HanumanCharacter from './HanumanCharacter';
 
 /**
  * One card in the games library. Available games are playable links,
  * upcoming games show a clear (non-interactive) "Coming soon" label.
+ * Card artwork comes from each game's own config (`CardArt`), or an emoji.
  */
 export default function GameCard({ game }) {
-  const available = game.status === 'available';
+  const available = game.status === 'available' && Boolean(game.Component);
+  const CardArt = game.CardArt;
 
   return (
     <article
@@ -18,17 +19,8 @@ export default function GameCard({ game }) {
         <span className="game-card__blob game-card__blob--one" />
         <span className="game-card__blob game-card__blob--two" />
 
-        {game.art === 'hanuman' ? (
-          <HanumanCharacter mood="happy" size={118} className="game-card__hanuman" />
-        ) : game.art === 'fruit' ? (
-          <span className="game-card__fruit-art">
-            <span className="game-card__fruit game-card__fruit--apple">🍎</span>
-            <span className="game-card__fruit game-card__fruit--banana">🍌</span>
-            <span className="game-card__fruit game-card__fruit--grape">🍇</span>
-            <span className="game-card__fruit game-card__fruit--orange">🍊</span>
-            <span className="game-card__fruit game-card__fruit--strawberry">🍓</span>
-            <span className="game-card__fruit-basket">🧺</span>
-          </span>
+        {CardArt ? (
+          <CardArt />
         ) : (
           <span className="game-card__emoji">{game.emoji}</span>
         )}

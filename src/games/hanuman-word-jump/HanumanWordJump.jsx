@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MAX_LEVEL, getLevel } from '../../data/levels';
+import { MAX_LEVEL, getLevel } from './levels';
 import { useGameProgress } from '../../hooks/useGameProgress';
 import GameStart from './GameStart';
 import LevelSelection from './LevelSelection';

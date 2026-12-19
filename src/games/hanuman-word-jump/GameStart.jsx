@@ -14,8 +14,8 @@ import HanumanCharacter from '../../components/HanumanCharacter';
 import RiverScene from '../../components/RiverScene';
 import { useGameProgress } from '../../hooks/useGameProgress';
 import { useSound } from '../../hooks/useSound';
-import { ACHIEVEMENTS } from '../../data/achievements';
-import { MAX_LEVEL } from '../../data/levels';
+import { ACHIEVEMENTS } from './achievements';
+import { MAX_LEVEL } from './levels';
 
 const STEPS = [
   {

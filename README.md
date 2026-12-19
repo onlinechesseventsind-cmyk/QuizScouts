@@ -113,52 +113,65 @@ Progress for both games can be cleared at any time from **My Progress → Reset 
 
 ```
 src/
-  App.jsx                 Routes, site layout, game registry loader
+  App.jsx                 Routes, site layout, game route loader
   main.jsx                Entry; imports global + page styles
   components/             Header, Footer, GameCard, GameGrid, LevelCard, ProgressBar,
                           RewardPopup, RiverScene, LetterStone, HanumanCharacter, Confetti
-  data/
-    games.js              Central game registry (status, metadata, lazy Component)
-    levels.js             Hanuman's 5 levels and star helpers
-    achievements.js       Badge definitions and unlock rules for both games
   games/
+    registry.js           Central game list built from each game's own config + upcoming cards
+    progressHelpers.js    Shared streak growing and achievement stamping
     hanuman-word-jump/
-      HanumanWordJump.jsx  Stage controller (start → levels → play → complete)
-      GameStart.jsx        Start screen
-      LevelSelection.jsx   Level cards + grown-up "Unlock all levels"
-      Gameplay.jsx         Word panel, bridge, stones, hints, timer, pause, popup
-      GameComplete.jsx     Celebration, stats, badges, next actions
-      gameLogic.js         Pure game rules (rounds, stones, hints, scoring helpers)
-      wordData.js          Word bank per level (word, emoji, meaning, hint)
+      gameConfig.js       Name, metadata, route, levels, badges, progress adapter & card/progress views
+      levels.js           Hanuman's 5 levels and star helpers
+      achievements.js     Badges and unlock rules for Hanuman's Word Jump
+      progress.js         Storage key, defaults, normaliser and progress actions
+      ProgressSection.jsx Hanuman's section on My Progress
+      CardArt.jsx         Hanuman's games-library card illustration
+      HanumanWordJump.jsx Stage controller (start → levels → play → complete)
+      GameStart.jsx       Start screen
+      LevelSelection.jsx  Level cards + grown-up "Unlock all levels"
+      Gameplay.jsx        Word panel, bridge, stones, hints, timer, pause, popup
+      GameComplete.jsx    Celebration, stats, badges, next actions
+      gameLogic.js        Pure game rules (rounds, stones, hints, scoring helpers)
+      wordData.js         Word bank per level (word, emoji, meaning, hint)
       game.css / gameplay.css
     fruit-catcher-math/
+      gameConfig.js       Name, metadata, route, modes, levels, badges, progress adapter & card/progress views
+      achievements.js     Badges and unlock rules for Fruit Catcher Math
+      progress.js         Separate storage key, defaults, normaliser and progress actions
+      ProgressSection.jsx Fruit Catcher Math's section on My Progress
+      CardArt.jsx         Fruit Catcher Math's games-library card illustration
       FruitCatcherMath.jsx Stage controller (start → modes → levels → play → complete)
-      GameIntro.jsx        Start screen with fruit-garden art, mode picks & explanation
-      ModeSelection.jsx    Four mode cards (Counting, Addition, Subtraction, Multiplication)
-      LevelSelection.jsx   Shared level cards + grown-up "Unlock all levels"
-      Gameplay.jsx         Fall loop (DOM + transform), basket controls, catching, hints, pause, celebration
-      GameComplete.jsx     Celebration, stats, badges, unlock banner, next actions
+      GameIntro.jsx       Start screen with fruit-garden art, mode picks & explanation
+      ModeSelection.jsx   Four mode cards (Counting, Addition, Subtraction, Multiplication)
+      LevelSelection.jsx  Shared level cards + grown-up "Unlock all levels"
+      Gameplay.jsx        Fall loop (DOM + transform), basket controls, catching, hints, pause, celebration
+      GameComplete.jsx    Celebration, stats, badges, unlock banner, next actions
       FruitGarden.jsx / Basket.jsx / Fruit.jsx  Decorative fruit-garden art
-      fruitData.js         Fruits, modes and the five fruit-garden levels
-      challengeData.js     Challenge pools per mode & level + run builder
-      gameLogic.js         Pure gameplay rules (stars, coins, collision, spawning, helpers)
-      fruit-catcher.css    All `fcm-` prefixed styles, responsive & reduced-motion rules
+      fruitData.js        Fruits, modes and the five fruit-garden levels
+      challengeData.js    Challenge pools per mode & level + run builder
+      gameLogic.js        Pure gameplay rules (stars, coins, collision, spawning, helpers)
+      fruit-catcher.css   All `fcm-` prefixed styles, responsive & reduced-motion rules
+    upcoming/
+      index.js            Coming-soon cards
+      alphabetAdventure.js / multiplicationMaster.js / memoryMatch.js / vocabularyQuest.js
   hooks/
     useSound.jsx          Web Audio sound engine + provider
-    useGameProgress.jsx   Progress state for both games, LocalStorage persistence, achievements
-  pages/                  Home, Games, MyProgress, About, NotFound
+    useGameProgress.jsx   Registry-driven progress engine (one slice per game) + saves & reset
+  pages/                  Home, Games, MyProgress, About, NotFound (all read from the registry)
   styles/                 variables.css, global.css, home.css, pages.css, progress.css, about.css, level-card.css
   utils/
-    storage.js            Defensive LocalStorage load/save helpers (one key per game)
+    storage.js            Generic defensive LocalStorage helpers + sound preference key
     gameHelpers.js        Shared helpers (shuffle, dates, stars, bridge position, speech)
 ```
 
 ## Adding a new game
 
-The platform is registry-driven, so a new game never requires touching routing or the home page:
+Every game owns its own folder: metadata, levels, badges, progress key/rules and My Progress section all live there. The shared pages never hard-code a game's name.
 
-1. Create `src/games/<your-game>/<YourGame>.jsx` and export a default component. It renders standalone (full screen) and can use `useGameProgress()` for persistence and `useSound()` for effects. Keep its progress under its own LocalStorage key so other games' saved progress is never overwritten.
-2. In `src/data/games.js`, set the game's `status` to `'available'`, add `Component: lazy(() => import('../games/<your-game>/<YourGame>.jsx'))`, and add its `route` (plus optional `art` for a custom card illustration).
-3. That's it — `/games/<game-id>` will load it through `GameRoute`, and its card becomes playable.
+1. Create `src/games/<your-game>/` with your game component, then add a `gameConfig.js` that exports the game's metadata (id, name, emoji, category, description, route, accent…), a lazy `Component`, optional `CardArt` and `ProgressSection`, plus its `achievements`, `levels` and `progress` adapter.
+2. In `src/games/<your-game>/progress.js`, give the game its own LocalStorage key and export `createDefault`, `normalize`, `load`, `save`, `clear`, `isFresh` and the action functions (`startSession`, `recordStep`, `completeRun`, `unlockAll`). Export them together as the game's `progress` object.
+3. Add the game's config to `PLAYABLE_GAMES` in `src/games/registry.js`.
+4. That's it — `/games/<game-id>` loads it through `GameRoute`, and the home page, games library, footer, My Progress section and Reset progress all pick it up automatically.
 
-Coming-soon cards intentionally have no component, so their buttons never look clickable when they aren't.
+Coming-soon cards live in `src/games/upcoming/` and intentionally have no component, so their buttons never look clickable when they aren't.

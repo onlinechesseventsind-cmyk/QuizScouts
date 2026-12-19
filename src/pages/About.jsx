@@ -8,8 +8,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import HanumanCharacter from '../components/HanumanCharacter';
-import { LEVELS } from '../data/levels';
-import { GAMES, AVAILABLE_GAMES } from '../data/games';
+import { GAMES, AVAILABLE_GAMES, HANUMAN_GAME } from '../games/registry';
 
 const VALUES = [
   {
@@ -88,16 +87,12 @@ export default function About() {
               countdowns unless a grown-up turns one on, no lost lives and no harsh error screens.
             </p>
             <p>
-              Our first game, <strong>Hanuman&apos;s Word Jump</strong>, turns spelling practice into
-              a river-crossing adventure. Children tap letter stones to help a friendly Hanuman hop
-              across the water — and learn to spell while they play.
+              Our first game, <strong>{HANUMAN_GAME.name}</strong>, {HANUMAN_GAME.aboutBlurb}
             </p>
             <div className="about-story__actions">
-              {AVAILABLE_GAMES[0] && (
-                <Link to={AVAILABLE_GAMES[0].route} className="btn btn--primary">
-                  Play Hanuman&apos;s Word Jump <ArrowRight size={18} aria-hidden="true" />
-                </Link>
-              )}
+              <Link to={HANUMAN_GAME.route} className="btn btn--primary">
+                Play {HANUMAN_GAME.name} <ArrowRight size={18} aria-hidden="true" />
+              </Link>
               <Link to="/progress" className="btn btn--ghost">
                 View my progress
               </Link>
@@ -135,14 +130,14 @@ export default function About() {
         <section className="about-guide" aria-labelledby="guide-heading">
           <div className="about-guide__intro">
             <span className="eyebrow">Level guide</span>
-            <h2 id="guide-heading">A path from first letters to big words</h2>
+            <h2 id="guide-heading">{HANUMAN_GAME.levelGuideTitle}</h2>
             <p>
               Class ranges are suggestions, not rules. Every child can choose any unlocked level that
               suits how they learn.
             </p>
           </div>
           <ol className="guide-list">
-            {LEVELS.map((level) => (
+            {HANUMAN_GAME.levels.map((level) => (
               <li key={level.id} className="guide-item" style={{ '--accent': level.accent, '--tint': level.tint }}>
                 <span className="guide-item__num" aria-hidden="true">
                   {level.id}
