@@ -5,7 +5,7 @@ import TugCharacter from './TugCharacter';
 const STEPS = [
   { emoji: '🔵', title: 'Blue Team plays on the left' },
   { emoji: '🔴', title: 'Red Team plays on the right' },
-  { emoji: '🧮', title: 'Both teams get their own maths question at the same time' },
+  { emoji: '🧮', title: 'Both teams answer the same maths question at the same time' },
   { emoji: '🔢', title: 'Type your answer on the number pad, then tap Submit Answer' },
   { emoji: '⚡', title: 'First team to submit a correct answer pulls the rope 10% and wins the round' },
   { emoji: '🔄', title: 'Both teams get the next question right away. Pull the rope to your side to win!' },
@@ -74,10 +74,11 @@ export default function HowToPlayModal({ onClose }) {
         </ol>
 
         <p className="tow-howto__note">
-          A wrong answer locks that team for the round — they wait while the other team can
-          still type an answer and win it. When the round ends, the correct answers are shown.
-          If neither team answers correctly, the rope stays still and the next question appears
-          right away. A grown-up can switch the round timer on or off before the match starts.
+          A wrong answer locks that team for the round — the answer stays hidden while the
+          other team can still type an answer and win it. When the round ends, the question
+          fills in the correct answer. If neither team answers correctly, the rope stays still
+          and the next question appears right away. A grown-up can switch the round timer on or
+          off before the match starts.
         </p>
 
         <button type="button" className="tow-btn tow-btn--primary tow-btn--wide" onClick={onClose}>

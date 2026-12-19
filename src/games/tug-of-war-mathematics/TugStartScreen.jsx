@@ -42,8 +42,8 @@ export default function TugStartScreen({
             Think Fast. Solve Smart. Pull Together. Win Together!
           </p>
           <p className="tow-home__text">
-            Answer maths questions with your team, pull the rope towards your side and
-            celebrate together. Every child gets a question of their own — no one sits out!
+            Answer the same maths question together, pull the rope towards your side and
+            celebrate as a team — no one sits out!
           </p>
 
           <div className="tow-home__actions">

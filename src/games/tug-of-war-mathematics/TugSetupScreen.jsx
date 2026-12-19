@@ -182,9 +182,9 @@ export default function TugSetupScreen({
               </label>
             </div>
             <p className="tow-setup__hint">
-              Blue Team plays on the left and Red Team plays on the right. Both teams get a
-              question at the same time — type answers on your number pad, and the first correct
-              answer wins the round.
+              Blue Team plays on the left and Red Team plays on the right. Both teams answer the
+              same question at the same time — type answers on your number pad, and the first
+              correct answer wins the round.
             </p>
           </section>
 
@@ -300,7 +300,7 @@ export default function TugSetupScreen({
               <p className="tow-setup__hint">
                 {rounds === 0
                   ? 'Unlimited play continues until one team pulls the rope all the way to its side.'
-                  : 'Each round gives both teams one question. The first correct answer wins the round and pulls the rope; if the rope reaches a side first, the match ends early. Wrong answers lock that team for the round while the timer or the other team decides it.'}
+                  : 'Each round shows both teams the same question. The first correct answer wins the round and pulls the rope; if the rope reaches a side first, the match ends early. Wrong answers lock that team for the round while the timer or the other team decides it.'}
               </p>
             </section>
 

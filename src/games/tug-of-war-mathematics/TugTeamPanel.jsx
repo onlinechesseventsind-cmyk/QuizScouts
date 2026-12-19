@@ -4,8 +4,9 @@ import TugCharacter from './TugCharacter';
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 /**
- * One team's play panel: team name + score, its question, a numeric keypad
- * for typing the answer (0-9, Clear, Backspace) and the Submit Answer button.
+ * One team's play panel: team name + score, the shared round question, a
+ * numeric keypad for typing the answer (0-9, Clear, Backspace) and the Submit
+ * Answer button.
  */
 export default function TugTeamPanel({
   side,
@@ -31,7 +32,12 @@ export default function TugTeamPanel({
   const pickedWrong = submitted && hasEntry && !pickedCorrect;
   const correct = pickedCorrect;
   const unansweredTimeout = revealed && !submitted && timedOut;
-  const showCorrectAnswer = pickedWrong || (revealed && !correct);
+  const showCorrectAnswer = revealed && !correct;
+  // Only fill the answer into the question once the round has ended. While
+  // one team is locked after a wrong answer, the other team can still win, so
+  // the answer must stay hidden until the round is resolved.
+  const showSolvedPrompt = revealed;
+  const promptExpression = question.prompt.replace(/\?\s*$/, '').trimEnd();
   const displayValue = revealed && !submitted ? '—' : entered || '—';
 
   let hint;
@@ -88,8 +94,18 @@ export default function TugTeamPanel({
 
       <div className="tow-panel__question">
         <span className="tow-panel__q-label">Solve it</span>
-        <p className="tow-panel__prompt" data-prompt={side}>
-          {question.prompt}
+        <p
+          className={`tow-panel__prompt${showSolvedPrompt ? ' is-solved' : ''}`}
+          data-prompt={side}
+        >
+          {showSolvedPrompt ? (
+            <>
+              {promptExpression}{' '}
+              <strong className="tow-panel__prompt-answer">{question.answer}</strong>
+            </>
+          ) : (
+            question.prompt
+          )}
         </p>
       </div>
 

@@ -17,16 +17,11 @@ import TugTeamPanel from './TugTeamPanel';
 import TugTopBar from './TugTopBar';
 
 function makeFirstRound(settings) {
-  const blue = generateQuestion({
+  const question = generateQuestion({
     difficulty: settings.difficulty,
     category: settings.category,
   });
-  const red = generateQuestion({
-    difficulty: settings.difficulty,
-    category: settings.category,
-    exclude: new Set([blue.prompt]),
-  });
-  return { number: 1, blue, red };
+  return { number: 1, question };
 }
 
 export default function TugGameplay({
@@ -65,8 +60,7 @@ export default function TugGameplay({
   const stateRef = useRef({});
   stateRef.current = {
     roundNumber: round.number,
-    blueQuestion: round.blue,
-    redQuestion: round.red,
+    question: round.question,
     blueEntry,
     redEntry,
     blueSubmitted,
@@ -79,8 +73,7 @@ export default function TugGameplay({
   };
 
   useEffect(() => {
-    usedPromptsRef.current.add(round.blue.prompt);
-    usedPromptsRef.current.add(round.red.prompt);
+    usedPromptsRef.current.add(round.question.prompt);
   }, [round]);
 
   const clearAutoTimer = useCallback(() => {
@@ -102,9 +95,9 @@ export default function TugGameplay({
       const blueEntered = current.blueEntry !== '';
       const redEntered = current.redEntry !== '';
       const blueCorrect =
-        blueDidSubmit && blueEntered && Number(current.blueEntry) === current.blueQuestion.answer;
+        blueDidSubmit && blueEntered && Number(current.blueEntry) === current.question.answer;
       const redCorrect =
-        redDidSubmit && redEntered && Number(current.redEntry) === current.redQuestion.answer;
+        redDidSubmit && redEntered && Number(current.redEntry) === current.question.answer;
       const blueTimedOut = timedOut && !blueDidSubmit;
       const redTimedOut = timedOut && !redDidSubmit;
       const bothCorrect = blueCorrect && redCorrect;
@@ -148,8 +141,8 @@ export default function TugGameplay({
       if (bothCorrect) title = 'Both teams answered correctly!';
       else if (blueCorrect) title = `${settings.blueName} answered correctly first!`;
       else if (redCorrect) title = `${settings.redName} answered correctly first!`;
-      else if (timedOut) title = "Time's up — no one answered correctly this round.";
-      else title = 'No one answered correctly this round.';
+      else if (timedOut) title = `Time's up — the answer is ${current.question.answer}.`;
+      else title = `No one was right — the answer is ${current.question.answer}.`;
 
       let ropeText;
       if (direction === 'blue') {
@@ -249,23 +242,16 @@ export default function TugGameplay({
     if (current.phase !== 'result' || current.roundResult?.outcome) return;
 
     const used = usedPromptsRef.current;
-    const blueQuestion = generateQuestion({
+    const question = generateQuestion({
       difficulty: settings.difficulty,
       category: settings.category,
       exclude: used,
     });
-    used.add(blueQuestion.prompt);
-    const redQuestion = generateQuestion({
-      difficulty: settings.difficulty,
-      category: settings.category,
-      exclude: used,
-    });
-    used.add(redQuestion.prompt);
+    used.add(question.prompt);
 
     setRound((previous) => ({
       number: previous.number + 1,
-      blue: blueQuestion,
-      red: redQuestion,
+      question,
     }));
     setBlueEntry('');
     setRedEntry('');
@@ -361,7 +347,8 @@ export default function TugGameplay({
     const isBlue = side === 'blue';
     const alreadySubmitted = isBlue ? current.blueSubmitted : current.redSubmitted;
     const entered = isBlue ? current.blueEntry : current.redEntry;
-    const question = isBlue ? current.blueQuestion : current.redQuestion;
+    // Both teams answer the same shared question each round.
+    const question = current.question;
     const otherSubmitted = isBlue ? current.redSubmitted : current.blueSubmitted;
     if (alreadySubmitted || entered === '') return;
 
@@ -462,7 +449,7 @@ export default function TugGameplay({
             side="blue"
             teamName={settings.blueName}
             score={scores.blue}
-            question={round.blue}
+            question={round.question}
             entered={blueEntry}
             submitted={blueSubmitted}
             phase={phase}
@@ -550,7 +537,7 @@ export default function TugGameplay({
             side="red"
             teamName={settings.redName}
             score={scores.red}
-            question={round.red}
+            question={round.question}
             entered={redEntry}
             submitted={redSubmitted}
             phase={phase}

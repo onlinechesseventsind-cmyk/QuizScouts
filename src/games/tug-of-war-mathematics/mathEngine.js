@@ -164,10 +164,10 @@ function buildQuestion(operation, difficulty) {
 }
 
 /**
- * Generate one fresh question for a team.
- * `exclude` is a Set of prompts already used in this match; the generator
- * makes a good-faith effort to avoid repeats, falling back gracefully once a
- * category/difficulty pool is exhausted (for example during Unlimited play).
+ * Generate one fresh question for a round. Both teams answer this same
+ * question. `exclude` is a Set of prompts already used in this match; the
+ * generator makes a good-faith effort to avoid repeats, falling back gracefully
+ * once a category/difficulty pool is exhausted (for example during Unlimited play).
  */
 export function generateQuestion({ difficulty = 'easy', category = 'mixed', exclude } = {}) {
   const hasExclude = (prompt) => {

@@ -1765,6 +1765,11 @@
   overflow-wrap: anywhere;
 }
 
+.tow-panel__prompt-answer {
+  color: var(--tow-leaf-dark);
+  font-weight: 900;
+}
+
 .tow-entry {
   display: flex;
   align-items: center;
