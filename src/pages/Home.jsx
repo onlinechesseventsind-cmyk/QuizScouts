@@ -15,6 +15,7 @@ import GameGrid from '../components/GameGrid';
 import HanumanCharacter from '../components/HanumanCharacter';
 import { GAMES, AVAILABLE_GAMES } from '../games/registry';
 import { useGameProgress } from '../hooks/useGameProgress';
+import { joinWithOr } from '../utils/gameHelpers';
 
 const FEATURES = [
   {
@@ -26,7 +27,7 @@ const FEATURES = [
   {
     icon: Sprout,
     title: 'Grows with your child',
-    text: 'Five gentle levels in every game take children from first letters and counting to times tables and ten-letter words.',
+    text: 'Friendly levels and difficulty options in every game take children from first letters and counting to times tables and ten-letter words.',
     tone: 'leaf',
   },
   {
@@ -40,7 +41,11 @@ const FEATURES = [
 const STEPS = [
   { number: 1, title: 'Pick a game', text: 'Choose from the games library.' },
   { number: 2, title: 'Choose a level', text: 'Start easy or pick a fun challenge.' },
-  { number: 3, title: 'Play and learn', text: 'Catch fruit or tap letters to solve each puzzle.' },
+  {
+    number: 3,
+    title: 'Play and learn',
+    text: 'Catch fruit, tap letters or pull the rope to solve each puzzle.',
+  },
   { number: 4, title: 'Collect rewards', text: 'Earn stars, coins and new badges.' },
 ];
 
@@ -48,7 +53,7 @@ export default function Home() {
   const { progress } = useGameProgress();
   const upcomingCount = GAMES.length - AVAILABLE_GAMES.length;
   const adventureWord = AVAILABLE_GAMES.length === 2 ? 'both adventures' : 'all adventures';
-  const ctaIdeas = AVAILABLE_GAMES.map((game) => game.homeCta).join(', or ');
+  const ctaIdeas = joinWithOr(AVAILABLE_GAMES.map((game) => game.homeCta));
 
   const stats = [
     { icon: BookOpen, label: 'Words spelled', value: progress.totalWords, tone: 'sky' },

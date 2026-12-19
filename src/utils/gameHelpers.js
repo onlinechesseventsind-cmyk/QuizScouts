@@ -186,3 +186,25 @@ export function numberToWords(value) {
   }
   return String(number);
 }
+
+/** Join phrases for shared page copy: [a, b] → "a and b"; [a, b, c] → "a, b and c". */
+export function joinWithAnd(items = []) {
+  const clean = items.filter(Boolean);
+  if (clean.length <= 1) return clean[0] ?? '';
+  if (clean.length === 2) return `${clean[0]} and ${clean[1]}`;
+  return `${clean.slice(0, -1).join(', ')} and ${clean[clean.length - 1]}`;
+}
+
+/**
+ * Join phrases with "or". Two items keep the platform's original ", or "
+ * wording (used in existing copy); three or more become a natural list.
+ */
+export function joinWithOr(items = [], { commaBeforeOr = true, oxford = true } = {}) {
+  const clean = items.filter(Boolean);
+  if (clean.length <= 1) return clean[0] ?? '';
+  if (clean.length === 2) {
+    return commaBeforeOr ? `${clean[0]}, or ${clean[1]}` : `${clean[0]} or ${clean[1]}`;
+  }
+  const head = clean.slice(0, -1).join(', ');
+  return `${head}${oxford ? ',' : ''} or ${clean[clean.length - 1]}`;
+}

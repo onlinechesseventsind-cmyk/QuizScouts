@@ -91,6 +91,18 @@ const SFX = {
     });
     tone(ctx, { freq: 1318.5, start: 0.46, duration: 0.4, type: 'sine', gain: 0.045 });
   },
+  wrong: (ctx) => {
+    tone(ctx, { freq: 440, to: 330, duration: 0.2, type: 'sine', gain: 0.045 });
+    tone(ctx, { freq: 330, to: 262, start: 0.12, duration: 0.22, type: 'sine', gain: 0.04 });
+  },
+  pull: (ctx) => {
+    whoosh(ctx, { duration: 0.28, gain: 0.065, frequency: 900 });
+    tone(ctx, { freq: 196, to: 247, duration: 0.24, type: 'triangle', gain: 0.04 });
+  },
+  round: (ctx) => {
+    tone(ctx, { freq: 523.25, duration: 0.13, type: 'triangle', gain: 0.05 });
+    tone(ctx, { freq: 659.25, start: 0.1, duration: 0.18, type: 'triangle', gain: 0.05 });
+  },
   unlock: (ctx) => {
     [392, 523.25, 659.25, 880].forEach((freq, index) => {
       tone(ctx, { freq, start: index * 0.1, duration: 0.2, type: 'sine', gain: 0.06 });

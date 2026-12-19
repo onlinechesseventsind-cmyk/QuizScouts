@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Award, Check, Play, RotateCcw, X } from 'lucide-react';
 import { GAMES, PLAYABLE_GAMES } from '../games/registry';
 import { useGameProgress } from '../hooks/useGameProgress';
+import { joinWithAnd, joinWithOr } from '../utils/gameHelpers';
 
 export default function MyProgress() {
   const { gameProgress, resetProgress } = useGameProgress();
@@ -11,7 +12,11 @@ export default function MyProgress() {
 
   const fresh = PLAYABLE_GAMES.every((game) => game.progress.isFresh(gameProgress[game.id]));
   const upcomingCount = GAMES.length - PLAYABLE_GAMES.length;
-  const resetScope = PLAYABLE_GAMES.map((game) => game.name).join(' and ');
+  const resetScope = joinWithAnd(PLAYABLE_GAMES.map((game) => game.name));
+  const emptyHints = joinWithOr(
+    PLAYABLE_GAMES.map((game) => game.emptyHint),
+    { commaBeforeOr: false }
+  );
   const scopeWord = PLAYABLE_GAMES.length === 2 ? 'both' : 'all';
   const gamesWord = PLAYABLE_GAMES.length === 2 ? 'both games' : 'all games';
 
@@ -39,8 +44,8 @@ export default function MyProgress() {
           </span>
           <h1>My Progress</h1>
           <p>
-            Every word you spell and every fruit you catch adds a star to your adventure. Come back
-            any time — each game keeps its own progress saved right here.
+            Every word you spell, fruit you catch and rope you pull adds a little sparkle to your
+            adventure. Come back any time — each game keeps its own progress saved right here.
           </p>
         </div>
       </section>
@@ -57,8 +62,7 @@ export default function MyProgress() {
             <div>
               <h2>No stars yet — let&apos;s change that!</h2>
               <p>
-                {PLAYABLE_GAMES.map((game) => game.emptyHint).join(' or ')} and watch your progress
-                fill up.
+                {emptyHints} and watch your progress fill up.
               </p>
             </div>
             <div className="empty-banner__actions">
@@ -90,7 +94,7 @@ export default function MyProgress() {
           <div>
             <h2 className="block-title">Start fresh</h2>
             <p className="tiny-note">
-              Clears saved stars, badges, unlocked levels and streaks for {gamesWord} on this device.
+              Clears saved progress, badges, scores and streaks for {gamesWord} on this device.
               Always ask a grown-up first.
             </p>
           </div>
@@ -127,8 +131,8 @@ export default function MyProgress() {
             </span>
             <h2 id="reset-title">Clear all progress?</h2>
             <p>
-              This will reset stars, coins, badges and unlocked levels for {scopeWord} {resetScope}{' '}
-              back to the beginning. It cannot be undone.
+              This will reset stars, coins, badges, unlocked levels and scores for {scopeWord}{' '}
+              {resetScope} back to the beginning. It cannot be undone.
             </p>
             <div className="modal-card__actions">
               <button type="button" className="btn btn--leaf" onClick={() => setConfirmOpen(false)}>

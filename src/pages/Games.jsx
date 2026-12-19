@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Gamepad2, Sparkles } from 'lucide-react';
 import GameGrid from '../components/GameGrid';
 import { GAME_CATEGORIES, GAMES, AVAILABLE_GAMES } from '../games/registry';
+import { joinWithOr } from '../utils/gameHelpers';
 
 export default function Games() {
   const [category, setCategory] = useState('All');
@@ -20,7 +21,7 @@ export default function Games() {
   );
 
   const upcomingCount = GAMES.length - AVAILABLE_GAMES.length;
-  const playableBlurb = AVAILABLE_GAMES.map((game) => game.libraryBlurb).join(', or ');
+  const playableBlurb = joinWithOr(AVAILABLE_GAMES.map((game) => game.libraryBlurb));
 
   return (
     <div className="page">
