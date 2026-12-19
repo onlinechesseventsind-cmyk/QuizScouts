@@ -1459,6 +1459,13 @@
   font-weight: 800;
   color: var(--tow-ink-soft);
   line-height: 1.2;
+  white-space: nowrap;
+}
+
+.tow-status-pill--round,
+.tow-status-pill--mode,
+.tow-timer {
+  flex-shrink: 0;
 }
 
 .tow-status-pill--round {
@@ -1472,6 +1479,21 @@
   background: var(--tow-leaf-tint);
   border-color: #bfe3c5;
   color: var(--tow-leaf-dark);
+}
+
+/* The names pill yields width first so the status row stays on one line on
+   narrow phones (full names remain on the panels and in the setup screen). */
+.tow-status-pill--names {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.tow-status-pill__text {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tow-timer {
@@ -1554,6 +1576,7 @@
   --panel-accent-dark: var(--tow-blue-dark);
   --panel-tint: var(--tow-blue-tint);
   --panel-soft: var(--tow-blue-soft);
+  --panel-glow: rgba(47, 127, 193, 0.26);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1573,6 +1596,7 @@
   --panel-accent-dark: var(--tow-red-dark);
   --panel-tint: var(--tow-red-tint);
   --panel-soft: var(--tow-red-soft);
+  --panel-glow: rgba(210, 74, 74, 0.26);
 }
 
 .tow-panel.is-correct {
@@ -1584,6 +1608,56 @@
 .tow-panel.is-incorrect {
   border-color: #f0bcb4;
   border-top-color: #c4453b;
+}
+
+/* Round result: only the team that won the round is highlighted; the other
+   panel steps back so it is never mistaken for a winner. */
+.tow-panel.is-round-winner {
+  border-color: var(--panel-accent);
+  border-top-color: var(--panel-accent-dark);
+  box-shadow: 0 0 0 4px var(--panel-glow), var(--shadow-md);
+}
+
+.tow-panel.is-round-loser {
+  border-color: var(--tow-line);
+  border-top-color: #b7c4d1;
+  box-shadow: none;
+  opacity: 0.78;
+}
+
+.tow-panel__winner-badge {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.16rem 0.58rem;
+  border: 2px solid #fff;
+  border-radius: var(--radius-pill);
+  background: var(--panel-accent);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px -4px rgba(34, 53, 76, 0.45);
+  transform: translateX(-50%);
+  animation: tow-winner-pop 360ms var(--ease-bounce) both;
+}
+
+@keyframes tow-winner-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
 }
 
 .tow-panel__head {
@@ -1691,86 +1765,154 @@
   overflow-wrap: anywhere;
 }
 
-.tow-panel__answers {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
+.tow-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  min-height: 48px;
+  padding: 0.3rem 0.6rem;
+  border: 2px dashed var(--tow-line-strong);
+  border-radius: 14px;
+  background: #fff;
+  transition: border-color var(--speed-fast) ease, background var(--speed-fast) ease;
 }
 
-.tow-answer {
-  position: relative;
+.tow-entry.is-correct {
+  border-style: solid;
+  border-color: var(--tow-leaf);
+  background: var(--tow-leaf-tint);
+}
+
+.tow-entry.is-wrong {
+  border-style: solid;
+  border-color: #e0a39c;
+  background: #fff1ee;
+}
+
+.tow-entry__field {
+  flex: 1;
+  min-width: 0;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.02rem;
+}
+
+.tow-entry__label {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--tow-ink-soft);
+}
+
+.tow-entry__value {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.25rem 0.35rem;
-  min-height: 56px;
-  padding: 0.35rem 0.45rem;
-  border-radius: 15px;
+  gap: 0.22rem;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--tow-ink);
+  overflow-wrap: anywhere;
+}
+
+.tow-entry__value.is-empty {
+  color: #9bb0c3;
+}
+
+.tow-entry.is-correct .tow-entry__value {
+  color: var(--tow-leaf-dark);
+}
+
+.tow-entry.is-wrong .tow-entry__value {
+  color: #8f2a22;
+}
+
+.tow-entry__value svg {
+  flex-shrink: 0;
+}
+
+.tow-entry__correct {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+  white-space: nowrap;
+  color: var(--tow-ink-soft);
+}
+
+.tow-entry__correct span {
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.tow-entry__correct strong {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--tow-leaf-dark);
+}
+
+.tow-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.tow-key {
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+  padding: 0.2rem;
   border: 2px solid var(--tow-line-strong);
+  border-radius: 14px;
   background: #fff;
   color: var(--tow-ink);
   font-family: var(--font-display);
-  font-size: clamp(1.15rem, 1.9vw, 1.38rem);
+  font-size: clamp(1.15rem, 1.8vw, 1.35rem);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1;
   cursor: pointer;
+  touch-action: manipulation;
   transition: border-color var(--speed-fast) ease, background var(--speed-fast) ease,
     transform var(--speed-fast) ease, opacity var(--speed-fast) ease;
 }
 
-.tow-answer:hover:not(:disabled) {
+.tow-key:hover:not(:disabled) {
   border-color: var(--panel-accent);
   background: var(--panel-tint);
-  transform: translateY(-1px);
 }
 
-.tow-answer:active:not(:disabled) {
+.tow-key:active:not(:disabled) {
   transform: translateY(1px);
-}
-
-.tow-answer:disabled {
-  cursor: default;
-}
-
-.tow-answer.is-selected {
-  border-color: var(--panel-accent);
   background: var(--panel-tint);
-  box-shadow: 0 0 0 2px var(--panel-tint), inset 0 0 0 1px var(--panel-accent);
 }
 
-.tow-answer.is-correct {
-  border-color: var(--tow-leaf);
-  background: var(--tow-leaf-tint);
-  color: var(--tow-leaf-dark);
-  box-shadow: 0 0 0 2px rgba(107, 203, 119, 0.22);
-}
-
-.tow-answer.is-wrong {
-  border-color: #c4453b;
-  background: #ffe9e6;
-  color: #8f2a22;
-  box-shadow: none;
-}
-
-.tow-answer.is-dimmed {
+.tow-key:disabled {
+  cursor: default;
   opacity: 0.55;
+  background: #f7fafc;
 }
 
-.tow-answer__value {
-  line-height: 1.1;
-}
-
-.tow-answer__flag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15rem;
+.tow-key--action {
   font-family: var(--font-body);
-  font-size: 0.64rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.01em;
-  line-height: 1.1;
-  white-space: nowrap;
+  letter-spacing: 0.02em;
+  color: var(--panel-accent-dark);
+}
+
+.tow-key--action svg {
+  width: 20px;
+  height: 20px;
 }
 
 .tow-submit {
@@ -2130,11 +2272,16 @@
   gap: 0.15rem;
   flex: 1 1 0;
   max-width: 240px;
-  opacity: 0.88;
+  opacity: 0.55;
+  transition: opacity var(--speed-med) ease;
 }
 
 .tow-complete__team.is-winner {
   opacity: 1;
+}
+
+.tow-complete__team:not(.is-winner) .tow-complete__characters svg {
+  filter: grayscale(0.45) drop-shadow(0 8px 8px rgba(34, 53, 76, 0.12));
 }
 
 .tow-complete__characters {
@@ -2968,27 +3115,291 @@
   }
 }
 
-@media (max-width: 700px) {
+/* Phones: both team panels stay side by side (Blue left, Red right) so two
+   players can share one device, with a compact arena above them. The same
+   compact treatment is reused for short landscape screens below. */
+@media (max-width: 700px), (max-width: 1080px) and (max-height: 560px) and (orientation: landscape) {
+  .tow-play {
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .tow-play__status {
+    flex-wrap: nowrap;
+    gap: 0.28rem;
+  }
+
+  .tow-status-pill,
+  .tow-timer {
+    min-height: 30px;
+    padding: 0.18rem 0.52rem;
+    font-size: 0.7rem;
+  }
+
+  /* The panels already make the two-team mode obvious; dropping the mode
+     pill lets Round, team names and timer share one row on phones. */
+  .tow-status-pill--mode {
+    display: none;
+  }
+
   .tow-play__grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 0.42rem;
   }
 
   .tow-play__center {
-    grid-column: auto;
+    grid-column: 1 / -1;
     order: -1;
+    gap: 0.4rem;
+  }
+
+  /* Compact play arena so both number pads stay in view together. */
+  .tow-play__center .tow-arena {
+    --rope-bottom: 25%;
+    border-radius: 20px;
+  }
+
+  .tow-play__center .tow-arena__field {
+    height: clamp(132px, 35vw, 184px);
+  }
+
+  .tow-play__center .tow-team {
+    bottom: 9px;
+  }
+
+  .tow-play__center .tow-team__member {
+    max-width: clamp(62px, 17vw, 88px);
+  }
+
+  .tow-play__center .tow-arena__team-tag {
+    top: 6px;
+    padding: 0.12rem 0.42rem;
+    font-size: 0.62rem;
+  }
+
+  .tow-play__center .tow-arena__callout {
+    top: 24%;
+    padding: 0.22rem 0.6rem;
+    font-size: 0.72rem;
+  }
+
+  .tow-play__center .tow-arena__marker-label {
+    font-size: 0.58rem;
+  }
+
+  .tow-play__center .tow-arena__marker-knot {
+    width: 20px;
+    height: 20px;
+    border-width: 2px;
+  }
+
+  .tow-play__center .tow-arena__caption {
+    display: none;
+  }
+
+  /* Phones drop the default middle instruction banner and panel hints so both
+     number pads and Submit buttons stay in view. The waiting banner (after a
+     wrong answer) and the result banner are kept because they carry round
+     feedback, and a wrong panel already shows the correct answer in its entry. */
+  .tow-banner:not(.tow-banner--result):not(.tow-banner--waiting) {
+    display: none;
+  }
+
+  .tow-panel__hint {
+    display: none;
+  }
+
+  .tow-banner {
+    gap: 0.45rem;
+    min-height: 0;
+    padding: 0.5rem 0.65rem;
+    border-radius: 16px;
+  }
+
+  .tow-banner:not(.tow-banner--result) .tow-banner__line {
+    display: none;
+  }
+
+  .tow-banner--result .tow-banner__grades {
+    gap: 0.2rem;
+  }
+
+  .tow-banner--result .tow-grade {
+    width: 26px;
+    height: 26px;
+    font-size: 0.8rem;
+  }
+
+  .tow-banner__title {
+    font-size: 0.86rem;
+    line-height: 1.25;
+  }
+
+  .tow-banner__title--small {
+    font-size: 0.84rem;
+  }
+
+  .tow-banner__line {
+    margin-top: 0.16rem;
+    font-size: 0.7rem;
+    line-height: 1.32;
+  }
+
+  .tow-play__actions {
+    min-height: 0;
+  }
+
+  .tow-next-note {
+    padding: 0.32rem 0.7rem;
+    font-size: 0.78rem;
+  }
+
+  /* Compact half-width team panels: Blue on the left, Red on the right. The
+     header is tight enough for full default names at 360px while long custom
+     names still ellipsize (the status pill above keeps the full pair). */
+  .tow-panel {
+    gap: 0.3rem;
+    padding: 0.42rem;
+    border-radius: 18px;
+    border-top-width: 5px;
+  }
+
+  .tow-panel__winner-badge {
+    top: -10px;
+    gap: 0.16rem;
+    padding: 0.12rem 0.46rem;
+    font-size: 0.6rem;
+  }
+
+  .tow-panel__head {
+    gap: 0.24rem;
+  }
+
+  .tow-panel__avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 9px;
+  }
+
+  .tow-panel__avatar svg {
+    width: 24px;
+    margin-top: 2px;
+  }
+
+  .tow-panel__eyebrow {
+    font-size: 0.52rem;
+    letter-spacing: 0.04em;
+  }
+
+  .tow-panel__name {
+    font-size: 0.85rem;
+  }
+
+  .tow-panel__score {
+    min-width: 32px;
+    padding: 0.1rem 0.24rem;
+    border-radius: 10px;
+  }
+
+  .tow-panel__score-label {
+    font-size: 0.47rem;
+    letter-spacing: 0.03em;
+  }
+
+  .tow-panel__score strong {
+    font-size: 1.06rem;
+  }
+
+  .tow-panel__question {
+    gap: 0.08rem;
+    padding: 0.32rem 0.3rem;
+    border-radius: 12px;
+  }
+
+  .tow-panel__q-label {
+    font-size: 0.54rem;
+    letter-spacing: 0.07em;
   }
 
   .tow-panel__prompt {
-    font-size: 1.7rem;
+    font-size: clamp(0.98rem, 4.3vw, 1.4rem);
+    line-height: 1.15;
   }
 
-  .tow-answer {
-    min-height: 58px;
-    font-size: 1.3rem;
+  .tow-entry {
+    gap: 0.25rem;
+    min-height: 40px;
+    padding: 0.18rem 0.32rem;
+    border-radius: 11px;
+  }
+
+  .tow-entry__label {
+    font-size: 0.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .tow-entry__value {
+    gap: 0.12rem;
+    font-size: 1.18rem;
+  }
+
+  .tow-entry__value svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .tow-entry__correct span {
+    font-size: 0.46rem;
+    letter-spacing: 0.04em;
+  }
+
+  .tow-entry__correct strong {
+    font-size: 0.95rem;
+  }
+
+  .tow-keypad {
+    gap: 0.2rem;
+  }
+
+  .tow-key {
+    min-height: 44px;
+    padding: 0.1rem;
+    border-radius: 11px;
+    font-size: 1.12rem;
+  }
+
+  .tow-key--action {
+    font-size: 0.58rem;
+    letter-spacing: 0;
+  }
+
+  .tow-key--action svg {
+    width: 17px;
+    height: 17px;
   }
 
   .tow-submit {
-    min-height: 56px;
+    gap: 0.28rem;
+    min-height: 52px;
+    padding: 0.36rem 0.25rem;
+    border-radius: 13px;
+    font-size: 0.9rem;
+    box-shadow: 0 3px 0 var(--panel-accent-dark);
+    white-space: nowrap;
+  }
+
+  .tow-submit svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .tow-panel__hint {
+    margin-top: auto;
+    min-height: 2.7em;
+    font-size: 0.72rem;
+    line-height: 1.3;
   }
 
   .tow-topbar__meta {
@@ -3000,10 +3411,313 @@
   }
 }
 
+/* Short phones (for example 375x667, 360x740 or 360x640 in portrait): tighten
+   the vertical rhythm just enough that both number pads and Submit buttons
+   stay on screen together, including the waiting banner after a wrong answer
+   and the result flash. */
+@media (max-width: 700px) and (max-height: 760px) and (orientation: portrait) {
+  .tow-topbar {
+    min-height: 0;
+    padding: 0.2rem 0.65rem;
+  }
+
+  .tow-play {
+    gap: 0.32rem;
+    padding-top: 0.32rem;
+    padding-bottom: 0.12rem;
+  }
+
+  .tow-play__status {
+    gap: 0.2rem;
+  }
+
+  .tow-status-pill,
+  .tow-timer {
+    min-height: 26px;
+    padding: 0.12rem 0.46rem;
+    font-size: 0.66rem;
+  }
+
+  .tow-play__grid {
+    gap: 0.3rem;
+  }
+
+  .tow-play__center {
+    gap: 0.28rem;
+  }
+
+  .tow-play__center .tow-arena__field {
+    height: 120px;
+  }
+
+  /* The 50% knot bubble still shows the rope position; the small "center"
+     caption above it crowds the characters at this tighter field height. */
+  .tow-play__center .tow-arena__marker-label {
+    display: none;
+  }
+
+  .tow-banner {
+    padding: 0.34rem 0.56rem;
+    border-radius: 14px;
+  }
+
+  .tow-banner__title {
+    font-size: 0.8rem;
+  }
+
+  .tow-banner--result .tow-grade {
+    width: 22px;
+    height: 22px;
+    font-size: 0.72rem;
+  }
+
+  /* The panels already show each team's answer status, and the next round
+     arrives on its own, so short phones keep just the verdict and rope line
+     (or the See Result button on the final round) to keep Submit on screen. */
+  .tow-banner--result .tow-banner__line:not(.tow-banner__rope) {
+    display: none;
+  }
+
+  .tow-play__grid--result .tow-next-note {
+    display: none;
+  }
+
+  .tow-panel {
+    gap: 0.22rem;
+    padding: 0.34rem;
+  }
+
+  .tow-panel__avatar {
+    width: 24px;
+    height: 24px;
+  }
+
+  .tow-panel__avatar svg {
+    width: 22px;
+  }
+
+  .tow-panel__question {
+    padding: 0.2rem 0.28rem;
+  }
+
+  .tow-panel__prompt {
+    font-size: clamp(0.94rem, 4.1vw, 1.2rem);
+  }
+
+  .tow-entry {
+    min-height: 36px;
+    padding: 0.12rem 0.34rem;
+  }
+
+  .tow-entry__label {
+    font-size: 0.46rem;
+  }
+
+  .tow-entry__value {
+    font-size: 1.08rem;
+  }
+
+  .tow-entry__correct strong {
+    font-size: 0.88rem;
+  }
+
+  .tow-keypad {
+    gap: 0.14rem;
+  }
+
+  .tow-key {
+    min-height: 40px;
+    border-radius: 10px;
+    font-size: 1.05rem;
+  }
+
+  .tow-key--action {
+    font-size: 0.62rem;
+  }
+
+  .tow-submit {
+    min-height: 46px;
+    font-size: 0.84rem;
+    box-shadow: 0 3px 0 var(--panel-accent-dark);
+  }
+
+  .tow-panel__winner-badge {
+    top: -9px;
+    padding: 0.1rem 0.4rem;
+    font-size: 0.56rem;
+  }
+}
+
+/* Very short phones (for example 320x568 in portrait): squeeze the arena strip
+   and panel controls a little further so both number pads and Submit buttons
+   still fit together in the first screen. */
+@media (max-width: 700px) and (max-height: 600px) and (orientation: portrait) {
+  .tow-play {
+    gap: 0.2rem;
+    padding-top: 0.22rem;
+    padding-bottom: 0.06rem;
+  }
+
+  .tow-play__center {
+    gap: 0.18rem;
+  }
+
+  .tow-play__center .tow-arena__field {
+    height: 78px;
+  }
+
+  /* At this tiny arena height the team name tags and boundary captions crowd
+     the characters; the panels and rope still carry the same information. */
+  .tow-play__center .tow-arena__team-tag,
+  .tow-play__center .tow-arena__bound,
+  .tow-play__center .tow-arena__center-line span {
+    display: none;
+  }
+
+  .tow-banner {
+    padding: 0.2rem 0.5rem;
+    border-radius: 12px;
+  }
+
+  .tow-banner__title {
+    font-size: 0.74rem;
+  }
+
+  .tow-panel {
+    gap: 0.14rem;
+    padding: 0.24rem;
+  }
+
+  .tow-panel__question {
+    padding: 0.12rem 0.24rem;
+  }
+
+  .tow-entry {
+    min-height: 32px;
+    padding: 0.06rem 0.3rem;
+  }
+
+  .tow-keypad {
+    gap: 0.1rem;
+  }
+
+  .tow-key {
+    min-height: 38px;
+    border-radius: 9px;
+    font-size: 1rem;
+  }
+
+  .tow-submit {
+    min-height: 44px;
+  }
+}
+
+/* Landscape phones: arena in the middle with one team panel on each side. */
+@media (max-width: 1080px) and (max-height: 560px) and (orientation: landscape) {
+  .tow-topbar {
+    min-height: 0;
+    padding: 0.1rem 0.7rem;
+  }
+
+  .tow-play {
+    gap: 0.2rem;
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+  }
+
+  .tow-play__status {
+    gap: 0.2rem;
+  }
+
+  .tow-status-pill,
+  .tow-timer {
+    min-height: 24px;
+    padding: 0.1rem 0.42rem;
+    font-size: 0.64rem;
+  }
+
+  .tow-status-pill--mode {
+    display: inline-flex;
+  }
+
+  .tow-play__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .tow-play__center {
+    grid-column: auto;
+    order: 0;
+    gap: 0.25rem;
+  }
+
+  .tow-play__center .tow-arena__field {
+    height: 166px;
+  }
+
+  .tow-play__center .tow-arena__caption {
+    display: none;
+  }
+
+  .tow-panel {
+    gap: 0.14rem;
+    padding: 0.24rem;
+  }
+
+  .tow-panel__question {
+    padding: 0.14rem 0.28rem;
+  }
+
+  .tow-panel__q-label {
+    display: none;
+  }
+
+  .tow-panel__prompt {
+    font-size: 1.05rem;
+  }
+
+  .tow-entry {
+    min-height: 30px;
+    padding: 0.06rem 0.32rem;
+  }
+
+  .tow-keypad {
+    gap: 0.12rem;
+  }
+
+  .tow-key {
+    min-height: 34px;
+    border-radius: 9px;
+    font-size: 1rem;
+  }
+
+  .tow-key--action {
+    font-size: 0.5rem;
+  }
+
+  .tow-key--action svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .tow-submit {
+    min-height: 44px;
+    font-size: 0.84rem;
+  }
+
+  .tow-panel__hint {
+    display: none;
+  }
+
+  .tow-arena__caption {
+    display: none;
+  }
+}
+
 @media (max-width: 620px) {
   .tow-topbar {
     gap: 0.45rem;
-    padding: 0.5rem 0.65rem;
+    padding: 0.35rem 0.65rem;
   }
 
   .tow-topbar__back span,
@@ -3123,6 +3837,25 @@
 }
 
 @media (max-width: 400px) {
+  .tow-topbar {
+    gap: 0.35rem;
+  }
+
+  .tow-topbar__brand {
+    gap: 0.34rem;
+  }
+
+  .tow-topbar__mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+  }
+
+  .tow-topbar__name {
+    font-size: 0.86rem;
+  }
+
   .tow-arena__field {
     height: 218px;
   }
@@ -3157,6 +3890,7 @@
   .tow-arena__cloud,
   .tow-team.is-pulling .tow-team__member,
   .tow-complete__team.is-winner .tow-complete__characters svg,
+  .tow-panel__winner-badge,
   .tow-timer.is-low {
     animation: none !important;
   }

@@ -87,13 +87,13 @@ Two teams, one rope and lots of happy maths practice. Blue Team plays on the lef
 | 🚀 Expert | Class 5 – 6 | Multi-step calculations, larger numbers and mixed operations | 10 s |
 
 - **Setup** — choose Two Teams or Two Players, edit both team names, pick a difficulty, a category (Addition, Subtraction, Multiplication, Division or Mixed Mathematics), 5 / 10 / 15 rounds or Unlimited, and switch the optional round timer on or off. Friendly defaults let you start straight away.
-- **Three-column play** - Blue panel, live rope arena and Red panel. Each team sees its own question and four large answer choices, picks one and taps **Submit Answer**. The first team to submit a correct answer wins the round at once: the rope pulls 10% towards them and the next question appears automatically for both teams after a quick result flash — there is no waiting for the other team or the timer. A wrong answer locks that team for the round while the other team can still answer; submitted controls stay locked until the next question.
+- **Three-column play** - Blue panel, live rope arena and Red panel. Each team sees its own question and a number pad (`0`–`9`, **Clear** and **Backspace**) — no multiple-choice options — types an answer and taps **Submit Answer**. The first team to submit a correct answer wins the round at once: the rope pulls 10% towards them, their panel is highlighted as the round winner, and the next question appears automatically for both teams after a quick result flash — there is no waiting for the other team or the timer. A wrong answer locks that team for the round while the other team can still type and submit; submitted controls stay locked until the next question. Answers are limited to three digits and leading zeros are not stored.
 - **Rope rules** - the rope starts at 50%. A correct winning answer pulls it 10% towards that team (Blue wins at 0%, Red wins at 100%). If neither team answers correctly (both wrong, or time runs out), the rope stays still. If all configured rounds finish first, the higher score wins; equal scores are a friendly draw.
-- **Clear round feedback** - the arena moves smoothly, the characters react, and a message says exactly which team answered correctly first, how the rope moved and that the next question is coming. Correct/incorrect is never shown by colour alone (icons, labels and text are always included).
+- **Clear round feedback** - the arena moves smoothly, the characters react, and a message says exactly which team answered correctly first, how the rope moved and that the next question is coming. After a wrong answer or when a round ends, the panel shows the correct answer; if both teams are wrong or time runs out, both correct answers are shown before the next question. Only the team that won the round gets the highlighted panel and **Round winner!** badge while the other panel steps back. Correct/incorrect is never shown by colour alone (icons, labels and text are always included).
 - **Optional timer** - switched on by default with a difficulty-based length (Easy 30 s, Medium 20 s, Hard 15 s, Expert 10 s) and can be turned off by a teacher during setup for a calm, no-rush game. When time runs out before a correct answer, any team that has not submitted is marked incorrect, the round is completed and the next question appears automatically.
 - **Winner screen** — winning team or friendly draw, celebrating characters, confetti, final scoreboard, correct/incorrect answers, rounds completed, final rope position, any new badges and **Play Again**, **Change Difficulty** and **Back to Home**.
 - **Sound & accessibility** — soft click, correct, incorrect, rope-pull, round and victory effects (sound is **off by default** with a master toggle), keyboard-friendly controls, large touch targets, clear labels, `How to Play` popup with six illustrated steps, and `prefers-reduced-motion` support.
-- **Responsive** — three columns on desktop, tighter two-column layout with the arena on top on tablets, and stacked arena + team panels on mobile.
+- **Responsive, built for two players sharing one screen** — three columns on desktop; on tablets the arena sits on top with the two team panels side by side; on phones a compact arena sits above two side-by-side team panels (Blue left, Red right) so both players can see their own question, number pad, typed answer and Submit button together without scrolling. Phones drop the redundant arena caption, default middle instruction banner, mode pill and panel hints during play so both Submit buttons stay on screen even after a wrong-answer lock-out — the waiting banner and result feedback still appear. Short phones (around 640–740 px tall) tighten spacing and keypad height further so Submit stays in view in every state, while landscape phones show the arena between the two panels.
 - **Separate progress** — Tug of War: Mathematics saves under its own key, never touching Hanuman's or Fruit Catcher Math's data.
 
 ### Saving progress
@@ -199,11 +199,11 @@ src/
       TugStartScreen.jsx  Start screen with arena illustration and How to Play
       TugSetupScreen.jsx  Mode, team names, difficulty, category, rounds and timer
       TugGameplay.jsx     First-correct round flow, auto-advance, timer & scoring
-      TugTeamPanel.jsx    One team's score, question, answers and Submit Answer
+      TugTeamPanel.jsx    One team's score, question, number pad and Submit Answer
       TugArena.jsx / TugCharacter.jsx  Rope arena, characters and animations
       TugCompleteScreen.jsx Winner/draw screen, stats, badges, confetti & next actions
       HowToPlayModal.jsx  Six-step illustrated rules popup
-      mathEngine.js       Pure question generator per difficulty/category (no repeats, sensible options)
+      mathEngine.js       Pure question generator per difficulty/category (no repeats, whole-number answers)
       gameLogic.js        Pure rope movement, direction and winner rules
       tug-of-war.css      All `tow-` prefixed styles, responsive & reduced-motion rules
     upcoming/

@@ -41,8 +41,8 @@ export default function TugGameplay({
   const category = getCategory(settings.category);
 
   const [round, setRound] = useState(() => makeFirstRound(settings));
-  const [blueSelected, setBlueSelected] = useState(null);
-  const [redSelected, setRedSelected] = useState(null);
+  const [blueEntry, setBlueEntry] = useState('');
+  const [redEntry, setRedEntry] = useState('');
   const [blueSubmitted, setBlueSubmitted] = useState(false);
   const [redSubmitted, setRedSubmitted] = useState(false);
   const [scores, setScores] = useState({ blue: 0, red: 0 });
@@ -67,8 +67,8 @@ export default function TugGameplay({
     roundNumber: round.number,
     blueQuestion: round.blue,
     redQuestion: round.red,
-    blueSelected,
-    redSelected,
+    blueEntry,
+    redEntry,
     blueSubmitted,
     redSubmitted,
     scores,
@@ -99,10 +99,12 @@ export default function TugGameplay({
 
       const blueDidSubmit = Boolean(current.blueSubmitted);
       const redDidSubmit = Boolean(current.redSubmitted);
+      const blueEntered = current.blueEntry !== '';
+      const redEntered = current.redEntry !== '';
       const blueCorrect =
-        blueDidSubmit && current.blueSelected === current.blueQuestion.answer;
+        blueDidSubmit && blueEntered && Number(current.blueEntry) === current.blueQuestion.answer;
       const redCorrect =
-        redDidSubmit && current.redSelected === current.redQuestion.answer;
+        redDidSubmit && redEntered && Number(current.redEntry) === current.redQuestion.answer;
       const blueTimedOut = timedOut && !blueDidSubmit;
       const redTimedOut = timedOut && !redDidSubmit;
       const bothCorrect = blueCorrect && redCorrect;
@@ -265,8 +267,8 @@ export default function TugGameplay({
       blue: blueQuestion,
       red: redQuestion,
     }));
-    setBlueSelected(null);
-    setRedSelected(null);
+    setBlueEntry('');
+    setRedEntry('');
     setBlueSubmitted(false);
     setRedSubmitted(false);
     setRoundResult(null);
@@ -302,16 +304,53 @@ export default function TugGameplay({
     return () => clearAutoTimer();
   }, [phase, roundResult, clearAutoTimer, advanceRound, onComplete]);
 
-  const handlePick = (side, option) => {
+  const setEntry = (side, next) => {
+    if (side === 'blue') {
+      setBlueEntry(next);
+      stateRef.current = { ...stateRef.current, blueEntry: next };
+    } else {
+      setRedEntry(next);
+      stateRef.current = { ...stateRef.current, redEntry: next };
+    }
+  };
+
+  const handleDigit = (side, digit) => {
     const current = stateRef.current;
     if (current.phase !== 'answering') return;
-    if (side === 'blue') {
-      if (current.blueSubmitted) return;
-      setBlueSelected(option);
-    } else {
-      if (current.redSubmitted) return;
-      setRedSelected(option);
-    }
+    const submitted = side === 'blue' ? current.blueSubmitted : current.redSubmitted;
+    if (submitted) return;
+
+    const previous = (side === 'blue' ? current.blueEntry : current.redEntry) || '';
+    if (previous.length >= 3) return;
+
+    // No leading zeros, and three digits is plenty for every answer (max 169).
+    let next;
+    if (previous === '') next = digit;
+    else if (previous === '0') next = digit;
+    else next = previous + digit;
+    if (next === previous) return;
+
+    setEntry(side, next);
+    play('click');
+  };
+
+  const handleBackspace = (side) => {
+    const current = stateRef.current;
+    if (current.phase !== 'answering') return;
+    if (side === 'blue' ? current.blueSubmitted : current.redSubmitted) return;
+    const previous = (side === 'blue' ? current.blueEntry : current.redEntry) || '';
+    if (previous === '') return;
+    setEntry(side, previous.slice(0, -1));
+    play('click');
+  };
+
+  const handleClear = (side) => {
+    const current = stateRef.current;
+    if (current.phase !== 'answering') return;
+    if (side === 'blue' ? current.blueSubmitted : current.redSubmitted) return;
+    const previous = (side === 'blue' ? current.blueEntry : current.redEntry) || '';
+    if (previous === '') return;
+    setEntry(side, '');
     play('click');
   };
 
@@ -321,12 +360,12 @@ export default function TugGameplay({
 
     const isBlue = side === 'blue';
     const alreadySubmitted = isBlue ? current.blueSubmitted : current.redSubmitted;
-    const selected = isBlue ? current.blueSelected : current.redSelected;
+    const entered = isBlue ? current.blueEntry : current.redEntry;
     const question = isBlue ? current.blueQuestion : current.redQuestion;
     const otherSubmitted = isBlue ? current.redSubmitted : current.blueSubmitted;
-    if (alreadySubmitted || selected === null) return;
+    if (alreadySubmitted || entered === '') return;
 
-    const correct = selected === question.answer;
+    const correct = Number(entered) === question.answer;
     const snapshot = {
       ...current,
       ...(isBlue ? { blueSubmitted: true } : { redSubmitted: true }),
@@ -364,7 +403,17 @@ export default function TugGameplay({
       ? `${settings.blueName} answered incorrectly — ${settings.redName} can still win the round!`
       : redSubmitted && !blueSubmitted
         ? `${settings.redName} answered incorrectly — ${settings.blueName} can still win the round!`
-        : 'First correct answer wins the round! Pick an answer, then tap Submit Answer.';
+        : 'First correct answer wins the round! Type your answer, then tap Submit Answer.';
+
+  const waitingOnWrong = phase === 'answering' && (blueSubmitted || redSubmitted);
+  const roundOutcomeFor = (side) => {
+    if (phase !== 'result' || !roundResult) return null;
+    const { blueCorrect, redCorrect } = roundResult;
+    if (blueCorrect && redCorrect) return 'draw';
+    if (blueCorrect) return side === 'blue' ? 'won' : 'lost';
+    if (redCorrect) return side === 'red' ? 'won' : 'lost';
+    return 'draw';
+  };
 
   return (
     <div className="tow-app tow-play-page">
@@ -378,8 +427,10 @@ export default function TugGameplay({
       <main className="tow-play">
         <div className="tow-play__status" aria-label="Match status">
           <span className="tow-status-pill tow-status-pill--round">{roundLabel}</span>
-          <span className="tow-status-pill">
-            vs {settings.blueName} · {settings.redName}
+          <span className="tow-status-pill tow-status-pill--names">
+            <span className="tow-status-pill__text">
+              vs {settings.blueName} · {settings.redName}
+            </span>
           </span>
           <span className="tow-status-pill tow-status-pill--mode">
             {settings.modeId === 'two-players' ? 'Two Players' : 'Two Teams'}
@@ -406,18 +457,21 @@ export default function TugGameplay({
           )}
         </div>
 
-        <div className="tow-play__grid">
+        <div className={`tow-play__grid${phase === 'result' ? ' tow-play__grid--result' : ''}`}>
           <TugTeamPanel
             side="blue"
             teamName={settings.blueName}
             score={scores.blue}
             question={round.blue}
-            selectedOption={blueSelected}
+            entered={blueEntry}
             submitted={blueSubmitted}
             phase={phase}
             timedOut={Boolean(roundResult?.blueTimedOut)}
             otherTeamName={settings.redName}
-            onPick={(option) => handlePick('blue', option)}
+            roundOutcome={roundOutcomeFor('blue')}
+            onDigit={(digit) => handleDigit('blue', digit)}
+            onClear={() => handleClear('blue')}
+            onBackspace={() => handleBackspace('blue')}
             onSubmit={() => handleSubmit('blue')}
           />
 
@@ -431,8 +485,8 @@ export default function TugGameplay({
 
             <div
               className={`tow-banner${phase === 'result' ? ' tow-banner--result' : ''}${
-                roundResult?.outcome ? ' tow-banner--final' : ''
-              }`}
+                waitingOnWrong ? ' tow-banner--waiting' : ''
+              }${roundResult?.outcome ? ' tow-banner--final' : ''}`}
               role="status"
               aria-live="polite"
             >
@@ -497,12 +551,15 @@ export default function TugGameplay({
             teamName={settings.redName}
             score={scores.red}
             question={round.red}
-            selectedOption={redSelected}
+            entered={redEntry}
             submitted={redSubmitted}
             phase={phase}
             timedOut={Boolean(roundResult?.redTimedOut)}
             otherTeamName={settings.blueName}
-            onPick={(option) => handlePick('red', option)}
+            roundOutcome={roundOutcomeFor('red')}
+            onDigit={(digit) => handleDigit('red', digit)}
+            onClear={() => handleClear('red')}
+            onBackspace={() => handleBackspace('red')}
             onSubmit={() => handleSubmit('red')}
           />
         </div>

@@ -1,54 +1,75 @@
-import { Check, Send, X } from 'lucide-react';
+import { Check, Delete, Send, Trophy, X } from 'lucide-react';
 import TugCharacter from './TugCharacter';
 
+const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
 /**
- * One team's play panel: team name + score, its question, four large
- * multiple-choice answer buttons and the Submit Answer button.
+ * One team's play panel: team name + score, its question, a numeric keypad
+ * for typing the answer (0-9, Clear, Backspace) and the Submit Answer button.
  */
 export default function TugTeamPanel({
   side,
   teamName,
   score,
   question,
-  selectedOption,
+  entered = '',
   submitted,
   phase,
   timedOut = false,
   otherTeamName = 'the other team',
-  onPick,
+  roundOutcome = null,
+  onDigit,
+  onClear,
+  onBackspace,
   onSubmit,
 }) {
   const isBlue = side === 'blue';
   const revealed = phase === 'result';
   const locked = submitted || phase !== 'answering';
-  const pickedCorrect = submitted && selectedOption !== null && selectedOption === question.answer;
-  const pickedWrong = submitted && selectedOption !== null && selectedOption !== question.answer;
+  const hasEntry = entered !== '';
+  const pickedCorrect = submitted && hasEntry && Number(entered) === question.answer;
+  const pickedWrong = submitted && hasEntry && !pickedCorrect;
   const correct = pickedCorrect;
   const unansweredTimeout = revealed && !submitted && timedOut;
+  const showCorrectAnswer = pickedWrong || (revealed && !correct);
+  const displayValue = revealed && !submitted ? '—' : entered || '—';
 
   let hint;
   if (phase === 'answering') {
     if (submitted) hint = `Not quite — ${otherTeamName} can still win this round.`;
-    else if (selectedOption !== null) hint = 'Answer selected. Tap Submit Answer when you are ready.';
-    else hint = 'Fastest correct answer wins the round!';
+    else if (hasEntry) hint = 'Answer typed. Tap Submit Answer when you are ready.';
+    else hint = 'Fastest correct answer wins the round! Type your answer with the keypad.';
   } else if (submitted) {
     hint = correct
       ? 'Correct — first to the right answer! Great pull!'
-      : 'Not quite — look for the correct answer marked below.';
+      : 'Not quite — the correct answer is shown.';
   } else if (unansweredTimeout) {
     hint = 'Time ran out before an answer was submitted.';
   } else {
     hint = 'No answer before the round ended.';
   }
 
+  const classNames = [
+    'tow-panel',
+    `tow-panel--${side}`,
+    submitted ? 'is-submitted' : '',
+    correct ? 'is-correct' : '',
+    pickedWrong ? 'is-incorrect' : '',
+    roundOutcome === 'won' ? 'is-round-winner' : '',
+    roundOutcome === 'lost' ? 'is-round-loser' : '',
+    roundOutcome === 'draw' ? 'is-round-draw' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <article
-      className={`tow-panel tow-panel--${side}${submitted ? ' is-submitted' : ''}${
-        correct ? ' is-correct' : ''
-      }${pickedWrong ? ' is-incorrect' : ''}`}
-      data-team={side}
-      aria-labelledby={`tow-panel-title-${side}`}
-    >
+    <article className={classNames} data-team={side} aria-labelledby={`tow-panel-title-${side}`}>
+      {roundOutcome === 'won' && (
+        <span className="tow-panel__winner-badge">
+          <Trophy size={13} aria-hidden="true" /> Round winner!
+        </span>
+      )}
+
       <header className="tow-panel__head">
         <span className="tow-panel__avatar" aria-hidden="true">
           <TugCharacter side={side} pose={revealed && correct ? 'cheer' : 'pull'} />
@@ -73,54 +94,80 @@ export default function TugTeamPanel({
       </div>
 
       <div
-        className="tow-panel__answers"
-        role="group"
-        aria-label={`${teamName} answer choices`}
+        className={`tow-entry${correct ? ' is-correct' : ''}${pickedWrong ? ' is-wrong' : ''}`}
       >
-        {question.options.map((option) => {
-          const selected = selectedOption === option;
-          const showCorrect = (revealed || submitted) && option === question.answer;
-          const showWrong = submitted && selected && option !== question.answer;
-          const classNames = [
-            'tow-answer',
-            selected ? 'is-selected' : '',
-            showCorrect ? 'is-correct' : '',
-            showWrong ? 'is-wrong' : '',
-            (revealed || submitted) && !showCorrect && !showWrong ? 'is-dimmed' : '',
-          ]
-            .filter(Boolean)
-            .join(' ');
+        <div className="tow-entry__field">
+          <span className="tow-entry__label">Your answer</span>
+          <output
+            className={`tow-entry__value${displayValue === '—' ? ' is-empty' : ''}`}
+            data-entry={side}
+            aria-live="polite"
+          >
+            {displayValue}
+            {correct && <Check size={18} aria-hidden="true" />}
+            {pickedWrong && <X size={18} aria-hidden="true" />}
+          </output>
+        </div>
+        {showCorrectAnswer && (
+          <span
+            className="tow-entry__correct"
+            data-correct-answer={side}
+            aria-label={`Correct answer ${question.answer}`}
+          >
+            <span>Correct</span>
+            <strong>{question.answer}</strong>
+          </span>
+        )}
+      </div>
 
-          return (
-            <button
-              key={`${question.prompt}-${option}`}
-              type="button"
-              className={classNames}
-              data-option={option}
-              aria-pressed={selected}
-              disabled={locked}
-              onClick={() => onPick(option)}
-            >
-              <span className="tow-answer__value">{option}</span>
-              {showCorrect && (
-                <span className="tow-answer__flag tow-answer__flag--correct">
-                  <Check size={16} aria-hidden="true" /> Correct
-                </span>
-              )}
-              {showWrong && (
-                <span className="tow-answer__flag tow-answer__flag--wrong">
-                  <X size={16} aria-hidden="true" /> Your pick
-                </span>
-              )}
-            </button>
-          );
-        })}
+      <div className="tow-keypad" role="group" aria-label={`${teamName} number pad`}>
+        {DIGITS.map((digit) => (
+          <button
+            key={digit}
+            type="button"
+            className="tow-key"
+            data-key={digit}
+            disabled={locked}
+            onClick={() => onDigit(digit)}
+          >
+            {digit}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="tow-key tow-key--action"
+          data-key="clear"
+          disabled={locked}
+          aria-label="Clear answer"
+          onClick={onClear}
+        >
+          Clear
+        </button>
+        <button
+          type="button"
+          className="tow-key"
+          data-key="0"
+          disabled={locked}
+          onClick={() => onDigit('0')}
+        >
+          0
+        </button>
+        <button
+          type="button"
+          className="tow-key tow-key--action"
+          data-key="backspace"
+          disabled={locked}
+          aria-label="Backspace"
+          onClick={onBackspace}
+        >
+          <Delete size={20} aria-hidden="true" />
+        </button>
       </div>
 
       <button
         type="button"
         className={`tow-submit${submitted ? ' is-submitted' : ''}${pickedWrong ? ' is-wrong' : ''}`}
-        disabled={locked || selectedOption === null}
+        disabled={locked || entered === ''}
         onClick={onSubmit}
       >
         {submitted ? (

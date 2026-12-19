@@ -1,8 +1,7 @@
 /**
  * Tug of War: Mathematics — question generator.
- * Pure functions only: each question has one whole-number answer and three
- * mathematically reasonable distractors. No negative subtraction answers and
- * no decimal division answers are ever generated.
+ * Pure functions only: each question has one whole-number answer. No negative
+ * subtraction answers and no decimal division answers are ever generated.
  */
 
 const OPERATIONS = ['addition', 'subtraction', 'multiplication', 'division'];
@@ -15,15 +14,6 @@ function randInt(min, max) {
 
 function pick(list) {
   return list[randInt(0, list.length - 1)];
-}
-
-function shuffle(list) {
-  const items = [...list];
-  for (let i = items.length - 1; i > 0; i -= 1) {
-    const j = randInt(0, i);
-    [items[i], items[j]] = [items[j], items[i]];
-  }
-  return items;
 }
 
 function makeAddition(difficulty) {
@@ -173,29 +163,6 @@ function buildQuestion(operation, difficulty) {
   }
 }
 
-/** Four unique, non-negative options with exactly one correct answer. */
-export function buildOptions(answer, { operation, difficulty } = {}) {
-  const safeAnswer = Math.max(0, Math.round(answer));
-  const spread = safeAnswer >= 40 ? [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 10, -10, 20, -20] : [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 10, -10];
-  const options = [];
-
-  for (const offset of shuffle(spread)) {
-    const candidate = safeAnswer + offset;
-    if (candidate < 0 || candidate === safeAnswer || options.includes(candidate)) continue;
-    options.push(candidate);
-    if (options.length === 3) break;
-  }
-
-  let extra = 1;
-  while (options.length < 3) {
-    const candidate = safeAnswer + extra;
-    if (candidate !== safeAnswer && !options.includes(candidate)) options.push(candidate);
-    extra += 1;
-  }
-
-  return shuffle([safeAnswer, ...options]);
-}
-
 /**
  * Generate one fresh question for a team.
  * `exclude` is a Set of prompts already used in this match; the generator
@@ -215,15 +182,15 @@ export function generateQuestion({ difficulty = 'easy', category = 'mixed', excl
     const operation = category === 'mixed' ? pick(OPERATIONS) : category;
     const built = buildQuestion(operation, difficulty);
     const prompt = `${built.expression} = ?`;
-    question = { ...built, prompt, options: buildOptions(built.answer, built) };
+    question = { ...built, prompt };
     if (!hasExclude(prompt)) break;
   }
 
   return question;
 }
 
-export function isCorrectAnswer(question, option) {
-  return Boolean(question) && option === question.answer;
+export function isCorrectAnswer(question, answer) {
+  return Boolean(question) && Number(answer) === question.answer;
 }
 
 export { OPERATIONS };
