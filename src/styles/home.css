@@ -780,7 +780,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.65rem;
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .cta-band__actions .btn {

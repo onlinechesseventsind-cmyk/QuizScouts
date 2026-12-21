@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Clock3, Trophy } from 'lucide-react';
 import { useSound } from '../../hooks/useSound';
-import { getCategory, getDifficulty } from './gameData';
+import { getCategory, getDifficulty, getGameMode, isSoloMode } from './gameData';
 import {
   ROPE_BLUE_GOAL,
   ROPE_RED_GOAL,
@@ -34,6 +34,7 @@ export default function TugGameplay({
   const { play } = useSound();
   const difficulty = getDifficulty(settings.difficulty);
   const category = getCategory(settings.category);
+  const isSolo = isSoloMode(settings.modeId);
 
   const [round, setRound] = useState(() => makeFirstRound(settings));
   const [blueEntry, setBlueEntry] = useState('');
@@ -91,27 +92,36 @@ export default function TugGameplay({
       if (current.phase !== 'answering') return;
 
       const blueDidSubmit = Boolean(current.blueSubmitted);
-      const redDidSubmit = Boolean(current.redSubmitted);
+      const redDidSubmit = isSolo ? false : Boolean(current.redSubmitted);
       const blueEntered = current.blueEntry !== '';
-      const redEntered = current.redEntry !== '';
+      const redEntered = isSolo ? false : current.redEntry !== '';
       const blueCorrect =
         blueDidSubmit && blueEntered && Number(current.blueEntry) === current.question.answer;
       const redCorrect =
-        redDidSubmit && redEntered && Number(current.redEntry) === current.question.answer;
+        !isSolo &&
+        redDidSubmit &&
+        redEntered &&
+        Number(current.redEntry) === current.question.answer;
       const blueTimedOut = timedOut && !blueDidSubmit;
-      const redTimedOut = timedOut && !redDidSubmit;
+      const redTimedOut = isSolo ? false : timedOut && !redDidSubmit;
       const bothCorrect = blueCorrect && redCorrect;
       const someoneCorrect = blueCorrect || redCorrect;
-      // A team is only counted wrong for a wrong submission or for letting the
-      // timer run out - not when the other team answered correctly first.
+      // A side is only counted wrong for a wrong submission or for letting the
+      // timer run out - not when the other side answered correctly first.
       const blueWrong = (blueDidSubmit && !blueCorrect) || blueTimedOut;
-      const redWrong = (redDidSubmit && !redCorrect) || redTimedOut;
+      const redWrong = isSolo ? false : (redDidSubmit && !redCorrect) || redTimedOut;
+      // In solo play every missed answer lets the Rope Monster pull the rope.
+      const monsterPulls = isSolo && !blueCorrect;
 
-      const nextRope = nextRopePosition(current.rope, blueCorrect, redCorrect);
+      const nextRope = isSolo
+        ? nextRopePosition(current.rope, blueCorrect, monsterPulls)
+        : nextRopePosition(current.rope, blueCorrect, redCorrect);
       const direction = ropeDirection(current.rope, nextRope);
       const nextScores = {
         blue: current.scores.blue + (blueCorrect ? 1 : 0),
-        red: current.scores.red + (redCorrect ? 1 : 0),
+        red:
+          current.scores.red +
+          (isSolo ? (monsterPulls ? 1 : 0) : redCorrect ? 1 : 0),
       };
       const nextStats = {
         blueWrong: current.stats.blueWrong + (blueWrong ? 1 : 0),
@@ -138,14 +148,30 @@ export default function TugGameplay({
       };
 
       let title;
-      if (bothCorrect) title = 'Both teams answered correctly!';
+      if (isSolo) {
+        if (blueCorrect) title = `Correct! ${settings.blueName} pulled the rope!`;
+        else if (timedOut) title = `Time's up — the answer is ${current.question.answer}. ${settings.redName} pulled back!`;
+        else title = `Not quite — the answer is ${current.question.answer}. ${settings.redName} pulled back!`;
+      } else if (bothCorrect) title = 'Both teams answered correctly!';
       else if (blueCorrect) title = `${settings.blueName} answered correctly first!`;
       else if (redCorrect) title = `${settings.redName} answered correctly first!`;
       else if (timedOut) title = `Time's up — the answer is ${current.question.answer}.`;
       else title = `No one was right — the answer is ${current.question.answer}.`;
 
       let ropeText;
-      if (direction === 'blue') {
+      if (isSolo) {
+        if (direction === 'blue') {
+          ropeText = `${settings.blueName} pulled the rope ${ROPE_STEP}% towards your side — now at ${nextRope}%${
+            nextRope <= ROPE_BLUE_GOAL ? ', right at the winning boundary!' : '.'
+          }`;
+        } else if (direction === 'red') {
+          ropeText = `${settings.redName} pulled the rope ${ROPE_STEP}% towards the monster side — now at ${nextRope}%${
+            nextRope >= ROPE_RED_GOAL ? ', right at the winning boundary!' : '.'
+          }`;
+        } else {
+          ropeText = `The rope stayed at ${nextRope}%.`;
+        }
+      } else if (direction === 'blue') {
         ropeText = `${settings.blueName} pulled the rope ${ROPE_STEP}% towards the blue side — now at ${nextRope}%${
           nextRope <= ROPE_BLUE_GOAL ? ', right at the winning boundary!' : '.'
         }`;
@@ -182,6 +208,7 @@ export default function TugGameplay({
         outcome: completion
           ? {
               modeId: settings.modeId,
+              solo: isSolo,
               blueName: settings.blueName,
               redName: settings.redName,
               difficulty: settings.difficulty,
@@ -192,7 +219,7 @@ export default function TugGameplay({
               redScore: nextScores.red,
               blueWrong: nextStats.blueWrong,
               redWrong: nextStats.redWrong,
-              totalCorrect: nextScores.blue + nextScores.red,
+              totalCorrect: isSolo ? nextScores.blue : nextScores.blue + nextScores.red,
               totalWrong: nextStats.totalWrong,
               roundsPlayed: nextStats.roundsPlayed,
               perfectRounds: nextStats.perfectRounds,
@@ -220,7 +247,7 @@ export default function TugGameplay({
       if (result.pullSide) play('pull');
       play('round');
     },
-    [play, settings]
+    [isSolo, play, settings]
   );
 
   /* Optional round countdown. */
@@ -362,6 +389,12 @@ export default function TugGameplay({
     else setRedSubmitted(true);
     stateRef.current = snapshot;
 
+    if (isSolo) {
+      // Solo: the player's answer closes the round at once, right or wrong.
+      resolveRound({ snapshot });
+      return;
+    }
+
     if (correct) {
       // First correct answer wins the round immediately - no waiting for the
       // other team or the timer. The next question appears automatically.
@@ -385,8 +418,9 @@ export default function TugGameplay({
   const roundLabel = isUnlimited
     ? `Round ${round.number} · Unlimited`
     : `Round ${round.number} of ${settings.rounds}`;
-  const waitingMessage =
-    blueSubmitted && !redSubmitted
+  const waitingMessage = isSolo
+    ? 'Solve it solo! Type your answer, then tap Submit Answer.'
+    : blueSubmitted && !redSubmitted
       ? `${settings.blueName} answered incorrectly — ${settings.redName} can still win the round!`
       : redSubmitted && !blueSubmitted
         ? `${settings.redName} answered incorrectly — ${settings.blueName} can still win the round!`
@@ -395,6 +429,7 @@ export default function TugGameplay({
   const waitingOnWrong = phase === 'answering' && (blueSubmitted || redSubmitted);
   const roundOutcomeFor = (side) => {
     if (phase !== 'result' || !roundResult) return null;
+    if (isSolo) return roundResult.blueCorrect ? 'won' : 'lost';
     const { blueCorrect, redCorrect } = roundResult;
     if (blueCorrect && redCorrect) return 'draw';
     if (blueCorrect) return side === 'blue' ? 'won' : 'lost';
@@ -414,13 +449,19 @@ export default function TugGameplay({
       <main className="tow-play">
         <div className="tow-play__status" aria-label="Match status">
           <span className="tow-status-pill tow-status-pill--round">{roundLabel}</span>
-          <span className="tow-status-pill tow-status-pill--names">
+          <span
+            className={`tow-status-pill tow-status-pill--names${
+              isSolo ? ' tow-status-pill--solo' : ''
+            }`}
+          >
             <span className="tow-status-pill__text">
-              vs {settings.blueName} · {settings.redName}
+              {isSolo
+                ? `🧑 ${settings.blueName} · solo`
+                : `vs ${settings.blueName} · ${settings.redName}`}
             </span>
           </span>
           <span className="tow-status-pill tow-status-pill--mode">
-            {settings.modeId === 'two-players' ? 'Two Players' : 'Two Teams'}
+            {getGameMode(settings.modeId).name}
           </span>
           {settings.timerOn ? (
             <span
@@ -444,9 +485,14 @@ export default function TugGameplay({
           )}
         </div>
 
-        <div className={`tow-play__grid${phase === 'result' ? ' tow-play__grid--result' : ''}`}>
+        <div
+          className={`tow-play__grid${isSolo ? ' tow-play__grid--solo' : ''}${
+            phase === 'result' ? ' tow-play__grid--result' : ''
+          }`}
+        >
           <TugTeamPanel
             side="blue"
+            solo={isSolo}
             teamName={settings.blueName}
             score={scores.blue}
             question={round.question}
@@ -468,6 +514,7 @@ export default function TugGameplay({
               blueName={settings.blueName}
               redName={settings.redName}
               pullSide={phase === 'result' ? roundResult?.pullSide : null}
+              solo={isSolo}
             />
 
             <div
@@ -487,20 +534,26 @@ export default function TugGameplay({
                     >
                       {roundResult.blueCorrect ? '✓' : '✗'}
                     </span>
-                    <span
-                      className={`tow-grade tow-grade--red${
-                        roundResult.redCorrect ? ' is-correct' : ' is-wrong'
-                      }`}
-                    >
-                      {roundResult.redCorrect ? '✓' : '✗'}
-                    </span>
+                    {!isSolo && (
+                      <span
+                        className={`tow-grade tow-grade--red${
+                          roundResult.redCorrect ? ' is-correct' : ' is-wrong'
+                        }`}
+                      >
+                        {roundResult.redCorrect ? '✓' : '✗'}
+                      </span>
+                    )}
                   </div>
                   <div className="tow-banner__body">
                     <h2 className="tow-banner__title">{roundResult.title}</h2>
                     <p className="tow-banner__line">
                       <span>{roundResult.blueStatus}</span>
-                      <span aria-hidden="true"> · </span>
-                      <span>{roundResult.redStatus}</span>
+                      {!isSolo && (
+                        <>
+                          <span aria-hidden="true"> · </span>
+                          <span>{roundResult.redStatus}</span>
+                        </>
+                      )}
                     </p>
                     <p className="tow-banner__line tow-banner__rope">{roundResult.ropeText}</p>
                   </div>
@@ -511,8 +564,9 @@ export default function TugGameplay({
                     {waitingMessage}
                   </p>
                   <p className="tow-banner__line">
-                    The first team to submit a correct answer pulls the rope 10% and wins the
-                    round. Then both teams get the next question automatically.
+                    {isSolo
+                      ? 'Each correct answer pulls the rope 10% towards your side. A wrong answer or time-out lets the Rope Monster pull it 10% the other way.'
+                      : 'The first team to submit a correct answer pulls the rope 10% and wins the round. Then both teams get the next question automatically.'}
                   </p>
                 </div>
               )}
@@ -533,22 +587,24 @@ export default function TugGameplay({
             </div>
           </section>
 
-          <TugTeamPanel
-            side="red"
-            teamName={settings.redName}
-            score={scores.red}
-            question={round.question}
-            entered={redEntry}
-            submitted={redSubmitted}
-            phase={phase}
-            timedOut={Boolean(roundResult?.redTimedOut)}
-            otherTeamName={settings.blueName}
-            roundOutcome={roundOutcomeFor('red')}
-            onDigit={(digit) => handleDigit('red', digit)}
-            onClear={() => handleClear('red')}
-            onBackspace={() => handleBackspace('red')}
-            onSubmit={() => handleSubmit('red')}
-          />
+          {!isSolo && (
+            <TugTeamPanel
+              side="red"
+              teamName={settings.redName}
+              score={scores.red}
+              question={round.question}
+              entered={redEntry}
+              submitted={redSubmitted}
+              phase={phase}
+              timedOut={Boolean(roundResult?.redTimedOut)}
+              otherTeamName={settings.blueName}
+              roundOutcome={roundOutcomeFor('red')}
+              onDigit={(digit) => handleDigit('red', digit)}
+              onClear={() => handleClear('red')}
+              onBackspace={() => handleBackspace('red')}
+              onSubmit={() => handleSubmit('red')}
+            />
+          )}
         </div>
       </main>
     </div>

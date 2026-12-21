@@ -23,6 +23,14 @@ export const GAME_MODES = [
     redDefault: 'Player 2',
     emoji: '🙋',
   },
+  {
+    id: 'single-player',
+    name: 'Single Player',
+    description: 'Play on your own and out-pull the friendly Rope Monster.',
+    blueDefault: 'Player',
+    redDefault: 'Rope Monster',
+    emoji: '🧑',
+  },
 ];
 
 export const DIFFICULTIES = [
@@ -116,4 +124,8 @@ export function getRoundOption(value) {
 export function defaultNamesForMode(modeId) {
   const mode = getGameMode(modeId);
   return { blueName: mode.blueDefault, redName: mode.redDefault };
+}
+
+export function isSoloMode(modeId) {
+  return modeId === 'single-player';
 }

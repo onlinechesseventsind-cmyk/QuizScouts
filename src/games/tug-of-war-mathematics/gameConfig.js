@@ -26,10 +26,10 @@ export const TUG_OF_WAR_GAME = {
   emoji: '🪢',
   art: 'tug',
   category: 'Mathematics',
-  categoryLabel: 'Mathematics · Two-Team Challenge',
+  categoryLabel: 'Mathematics · Team & Solo Challenge',
   description:
-    'Team up, solve maths questions and pull the rope to your side in a friendly two-team challenge.',
-  homeCta: 'pull the rope together in Tug of War: Mathematics',
+    'Team up, play a friend or go solo against the Rope Monster — solve maths questions and pull the rope to your side.',
+  homeCta: 'pull the rope in Tug of War: Mathematics',
   libraryBlurb: 'pull the rope in Tug of War: Mathematics',
   emptyCta: 'Try Tug of War: Mathematics',
   emptyHint: 'solve a round in Tug of War: Mathematics',
@@ -37,14 +37,14 @@ export const TUG_OF_WAR_GAME = {
   progressNote:
     'Saved separately from the other games, so every match, win, badge and best score stays right here on this device.',
   aboutBlurb:
-    'turns maths practice into a friendly two-team tug of war. Children answer questions on the Blue and Red sides to pull the rope towards their team — and practise addition, subtraction, multiplication and division together.',
+    'turns maths practice into a friendly tug of war. Children answer questions as Blue and Red teams, as two players or solo against the Rope Monster to pull the rope towards their side — practising addition, subtraction, multiplication and division.',
   levelGuideTitle: 'A path from easy sums to expert multi-step maths',
   ageRange: 'Class 1 – 6',
   status: 'available',
   route: '/games/tug-of-war-mathematics',
   accent: '#2f7fc1',
   tint: '#e8f4fd',
-  skills: ['Addition', 'Subtraction', 'Multiplication', 'Division', 'Teamwork'],
+  skills: ['Addition', 'Subtraction', 'Multiplication', 'Division', 'Teamwork', 'Independent Play'],
 
   // Playable module
   Component,

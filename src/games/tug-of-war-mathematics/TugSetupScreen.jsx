@@ -6,6 +6,7 @@ import {
   GAME_MODES,
   ROUND_OPTIONS,
   getGameMode,
+  isSoloMode,
 } from './gameData';
 import { prefersReducedMotion } from '../../utils/gameHelpers';
 import TugTopBar from './TugTopBar';
@@ -49,6 +50,7 @@ export default function TugSetupScreen({
 
   const activeMode = getGameMode(modeId);
   const activeDifficulty = DIFFICULTIES.find((item) => item.id === difficulty) ?? DIFFICULTIES[0];
+  const isSolo = isSoloMode(modeId);
 
   const chooseMode = (nextModeId) => {
     const nextMode = getGameMode(nextModeId);
@@ -67,7 +69,9 @@ export default function TugSetupScreen({
     onStart({
       modeId,
       blueName: blueName.trim().slice(0, 18) || activeMode.blueDefault,
-      redName: redName.trim().slice(0, 18) || activeMode.redDefault,
+      redName: isSolo
+        ? activeMode.redDefault
+        : redName.trim().slice(0, 18) || activeMode.redDefault,
       difficulty,
       category,
       rounds,
@@ -89,7 +93,7 @@ export default function TugSetupScreen({
           <span className="tow-eyebrow">Ready, teams?</span>
           <h1>Set up your battle</h1>
           <p>
-            Pick teams, difficulty and rounds. Everything can be changed before the first
+            Pick a mode, difficulty and rounds. Everything can be changed before the first
             question — or use the friendly defaults and start right away.
           </p>
         </div>
@@ -132,59 +136,90 @@ export default function TugSetupScreen({
             </div>
           </section>
 
-          {/* Team names */}
+          {/* Player / team names */}
           <section className="tow-setup__card" aria-labelledby="tow-setup-names">
             <div className="tow-setup__section-head">
-              <h2 id="tow-setup-names">Team Names</h2>
-              <span className="tow-note">Make them your own</span>
+              <h2 id="tow-setup-names">{isSolo ? 'Your Name' : 'Team Names'}</h2>
+              <span className="tow-note">
+                {isSolo ? 'Make it your own' : 'Make them your own'}
+              </span>
             </div>
-            <div className="tow-name-grid">
-              <label className="tow-field tow-field--blue" htmlFor="tow-blue-name">
-                <span className="tow-field__label">
-                  <span className="tow-team-dot tow-team-dot--blue" aria-hidden="true" />
-                  Blue Team name
-                </span>
-                <input
-                  id="tow-blue-name"
-                  name="blueName"
-                  type="text"
-                  maxLength={18}
-                  autoComplete="off"
-                  value={blueName}
-                  onChange={(event) => setBlueName(event.target.value)}
-                  onBlur={() => {
-                    if (!blueName.trim()) setBlueName(activeMode.blueDefault);
-                  }}
-                  placeholder={activeMode.blueDefault}
-                />
-              </label>
-              <div className="tow-vs" aria-hidden="true">
-                VS
+            {isSolo ? (
+              <div className="tow-name-grid tow-name-grid--solo">
+                <label className="tow-field tow-field--solo" htmlFor="tow-blue-name">
+                  <span className="tow-field__label">
+                    <span className="tow-team-dot tow-team-dot--solo" aria-hidden="true" />
+                    Your name
+                  </span>
+                  <input
+                    id="tow-blue-name"
+                    name="blueName"
+                    type="text"
+                    maxLength={18}
+                    autoComplete="off"
+                    value={blueName}
+                    onChange={(event) => setBlueName(event.target.value)}
+                    onBlur={() => {
+                      if (!blueName.trim()) setBlueName(activeMode.blueDefault);
+                    }}
+                    placeholder={activeMode.blueDefault}
+                  />
+                </label>
+                <p className="tow-name-grid__opponent">
+                  <span aria-hidden="true">👹</span> You&apos;ll tug against the friendly{' '}
+                  <strong>{activeMode.redDefault}</strong> — every correct answer pulls the rope
+                  10% towards your side.
+                </p>
               </div>
-              <label className="tow-field tow-field--red" htmlFor="tow-red-name">
-                <span className="tow-field__label">
-                  <span className="tow-team-dot tow-team-dot--red" aria-hidden="true" />
-                  Red Team name
-                </span>
-                <input
-                  id="tow-red-name"
-                  name="redName"
-                  type="text"
-                  maxLength={18}
-                  autoComplete="off"
-                  value={redName}
-                  onChange={(event) => setRedName(event.target.value)}
-                  onBlur={() => {
-                    if (!redName.trim()) setRedName(activeMode.redDefault);
-                  }}
-                  placeholder={activeMode.redDefault}
-                />
-              </label>
-            </div>
+            ) : (
+              <div className="tow-name-grid">
+                <label className="tow-field tow-field--blue" htmlFor="tow-blue-name">
+                  <span className="tow-field__label">
+                    <span className="tow-team-dot tow-team-dot--blue" aria-hidden="true" />
+                    Blue Team name
+                  </span>
+                  <input
+                    id="tow-blue-name"
+                    name="blueName"
+                    type="text"
+                    maxLength={18}
+                    autoComplete="off"
+                    value={blueName}
+                    onChange={(event) => setBlueName(event.target.value)}
+                    onBlur={() => {
+                      if (!blueName.trim()) setBlueName(activeMode.blueDefault);
+                    }}
+                    placeholder={activeMode.blueDefault}
+                  />
+                </label>
+                <div className="tow-vs" aria-hidden="true">
+                  VS
+                </div>
+                <label className="tow-field tow-field--red" htmlFor="tow-red-name">
+                  <span className="tow-field__label">
+                    <span className="tow-team-dot tow-team-dot--red" aria-hidden="true" />
+                    Red Team name
+                  </span>
+                  <input
+                    id="tow-red-name"
+                    name="redName"
+                    type="text"
+                    maxLength={18}
+                    autoComplete="off"
+                    value={redName}
+                    onChange={(event) => setRedName(event.target.value)}
+                    onBlur={() => {
+                      if (!redName.trim()) setRedName(activeMode.redDefault);
+                    }}
+                    placeholder={activeMode.redDefault}
+                  />
+                </label>
+              </div>
+            )}
             <p className="tow-setup__hint">
-              Blue Team plays on the left and Red Team plays on the right. Both teams answer the
-              same question at the same time — type answers on your number pad, and the first
-              correct answer wins the round.
+              {isSolo
+                ? 'Single Player gives you one panel and one question at a time. A correct answer pulls the rope 10% towards your side; a wrong answer or time-out lets the Rope Monster pull it 10% back. Reach your side — or have the higher score when the rounds finish — to win.'
+                : 'Blue Team plays on the left and Red Team plays on the right. Both teams answer the same question at the same time — type answers on your number pad, and the first correct answer wins the round.'}
             </p>
           </section>
 
@@ -298,9 +333,13 @@ export default function TugSetupScreen({
                 })}
               </div>
               <p className="tow-setup__hint">
-                {rounds === 0
-                  ? 'Unlimited play continues until one team pulls the rope all the way to its side.'
-                  : 'Each round shows both teams the same question. The first correct answer wins the round and pulls the rope; if the rope reaches a side first, the match ends early. Wrong answers lock that team for the round while the timer or the other team decides it.'}
+                {isSolo
+                  ? rounds === 0
+                    ? 'Unlimited play continues until you pull the rope all the way to your side — or the Rope Monster pulls it to theirs.'
+                    : 'Each round gives you one question. A correct answer pulls the rope 10% towards your side, and a wrong answer or time-out lets the Rope Monster pull it back; if the rope reaches a side first, the match ends early. When the rounds finish, the higher score wins.'
+                  : rounds === 0
+                    ? 'Unlimited play continues until one team pulls the rope all the way to its side.'
+                    : 'Each round shows both teams the same question. The first correct answer wins the round and pulls the rope; if the rope reaches a side first, the match ends early. Wrong answers lock that team for the round while the timer or the other team decides it.'}
               </p>
             </section>
 
@@ -333,8 +372,9 @@ export default function TugSetupScreen({
                 </span>
               </button>
               <p className="tow-setup__hint">
-                When the timer runs out before a correct answer, any team that has not submitted
-                is marked incorrect and the round ends. Leave it off for a calm, no-rush game.
+                {isSolo
+                  ? 'When the timer runs out before you submit an answer, the round ends and the Rope Monster pulls the rope 10% back. Leave it off for a calm, no-rush game.'
+                  : 'When the timer runs out before a correct answer, any team that has not submitted is marked incorrect and the round ends. Leave it off for a calm, no-rush game.'}
               </p>
             </section>
           </div>

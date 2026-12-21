@@ -19,6 +19,7 @@ export default function TugTeamPanel({
   timedOut = false,
   otherTeamName = 'the other team',
   roundOutcome = null,
+  solo = false,
   onDigit,
   onClear,
   onBackspace,
@@ -44,13 +45,20 @@ export default function TugTeamPanel({
   if (phase === 'answering') {
     if (submitted) hint = `Not quite — ${otherTeamName} can still win this round.`;
     else if (hasEntry) hint = 'Answer typed. Tap Submit Answer when you are ready.';
+    else if (solo) hint = 'Solve the question, type your answer and tap Submit Answer.';
     else hint = 'Fastest correct answer wins the round! Type your answer with the keypad.';
   } else if (submitted) {
     hint = correct
-      ? 'Correct — first to the right answer! Great pull!'
-      : 'Not quite — the correct answer is shown.';
+      ? solo
+        ? 'Correct — great pull!'
+        : 'Correct — first to the right answer! Great pull!'
+      : solo
+        ? `Not quite — ${otherTeamName} pulled the rope back.`
+        : 'Not quite — the correct answer is shown.';
   } else if (unansweredTimeout) {
-    hint = 'Time ran out before an answer was submitted.';
+    hint = solo
+      ? `Time ran out — ${otherTeamName} pulled the rope back.`
+      : 'Time ran out before an answer was submitted.';
   } else {
     hint = 'No answer before the round ended.';
   }
@@ -58,6 +66,7 @@ export default function TugTeamPanel({
   const classNames = [
     'tow-panel',
     `tow-panel--${side}`,
+    solo ? 'tow-panel--solo' : '',
     submitted ? 'is-submitted' : '',
     correct ? 'is-correct' : '',
     pickedWrong ? 'is-incorrect' : '',
@@ -81,7 +90,9 @@ export default function TugTeamPanel({
           <TugCharacter side={side} pose={revealed && correct ? 'cheer' : 'pull'} />
         </span>
         <div className="tow-panel__identity">
-          <span className="tow-panel__eyebrow">{isBlue ? 'Blue Team' : 'Red Team'}</span>
+          <span className="tow-panel__eyebrow">
+            {solo ? 'Solo Player' : isBlue ? 'Blue Team' : 'Red Team'}
+          </span>
           <h2 id={`tow-panel-title-${side}`} className="tow-panel__name" title={teamName}>
             {teamName}
           </h2>

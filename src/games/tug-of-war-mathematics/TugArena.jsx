@@ -1,4 +1,5 @@
 import TugCharacter from './TugCharacter';
+import TugMonster from './TugMonster';
 import { clampRope, ROPE_BLUE_GOAL, ROPE_RED_GOAL } from './gameLogic';
 
 /**
@@ -12,6 +13,7 @@ export default function TugArena({
   redName = 'Red Team',
   pullSide = null,
   variant = 'game',
+  solo = false,
 }) {
   const position = clampRope(ropePosition);
   const leader =
@@ -27,14 +29,16 @@ export default function TugArena({
 
   const positionSummary =
     leader === 'blue'
-      ? `The rope is at ${position} percent, towards ${blueName}.`
+      ? `The rope is at ${position} percent, towards ${solo ? 'your side' : blueName}.`
       : leader === 'red'
         ? `The rope is at ${position} percent, towards ${redName}.`
         : `The rope is at ${position} percent, right in the middle.`;
 
   return (
     <section
-      className={`tow-arena tow-arena--${variant}${pullSide ? ` is-pulling-${pullSide}` : ''}`}
+      className={`tow-arena tow-arena--${variant}${solo ? ' tow-arena--solo' : ''}${
+        pullSide ? ` is-pulling-${pullSide}` : ''
+      }`}
       data-rope-position={position}
       aria-label={`Tug of war arena. ${positionSummary}`}
     >
@@ -52,11 +56,11 @@ export default function TugArena({
         {/* Winning boundaries */}
         <div className="tow-arena__bound tow-arena__bound--blue">
           <span className="tow-arena__flag" />
-          <span className="tow-arena__bound-text">Blue wins</span>
+          <span className="tow-arena__bound-text">{solo ? 'You win' : 'Blue wins'}</span>
         </div>
         <div className="tow-arena__bound tow-arena__bound--red">
           <span className="tow-arena__flag" />
-          <span className="tow-arena__bound-text">Red wins</span>
+          <span className="tow-arena__bound-text">{solo ? 'Monster wins' : 'Red wins'}</span>
         </div>
 
         {/* Centre line */}
@@ -71,27 +75,43 @@ export default function TugArena({
         {/* Teams */}
         <div
           className={`tow-team tow-team--blue${
-            pullSide === 'blue' || pullSide === 'both' ? ' is-pulling' : ''
-          }`}
+            solo ? ' tow-team--solo' : ''
+          }${pullSide === 'blue' || pullSide === 'both' ? ' is-pulling' : ''}`}
         >
-          <span className="tow-team__member tow-team__member--back">
-            <TugCharacter side="blue" pose="pull" />
-          </span>
-          <span className="tow-team__member tow-team__member--front">
-            <TugCharacter side="blue" pose="pull" />
-          </span>
+          {solo ? (
+            <span className="tow-team__member tow-team__member--solo">
+              <TugCharacter side="blue" pose="pull" />
+            </span>
+          ) : (
+            <>
+              <span className="tow-team__member tow-team__member--back">
+                <TugCharacter side="blue" pose="pull" />
+              </span>
+              <span className="tow-team__member tow-team__member--front">
+                <TugCharacter side="blue" pose="pull" />
+              </span>
+            </>
+          )}
         </div>
         <div
           className={`tow-team tow-team--red${
-            pullSide === 'red' || pullSide === 'both' ? ' is-pulling' : ''
-          }`}
+            solo ? ' tow-team--monster' : ''
+          }${pullSide === 'red' || pullSide === 'both' ? ' is-pulling' : ''}`}
         >
-          <span className="tow-team__member tow-team__member--back">
-            <TugCharacter side="red" pose="pull" />
-          </span>
-          <span className="tow-team__member tow-team__member--front">
-            <TugCharacter side="red" pose="pull" />
-          </span>
+          {solo ? (
+            <span className="tow-team__member tow-team__member--monster">
+              <TugMonster />
+            </span>
+          ) : (
+            <>
+              <span className="tow-team__member tow-team__member--back">
+                <TugCharacter side="red" pose="pull" />
+              </span>
+              <span className="tow-team__member tow-team__member--front">
+                <TugCharacter side="red" pose="pull" />
+              </span>
+            </>
+          )}
         </div>
 
         {/* Rope */}
@@ -112,7 +132,11 @@ export default function TugArena({
           <span className={`tow-arena__callout tow-arena__callout--${pullSide}`}>
             {pullSide === 'both'
               ? 'Both teams pull! 💪'
-              : `${pullSide === 'blue' ? blueName : redName} pulls! 💪`}
+              : solo
+                ? pullSide === 'blue'
+                  ? 'You pull! 💪'
+                  : `${redName} pulls! 👹`
+                : `${pullSide === 'blue' ? blueName : redName} pulls! 💪`}
           </span>
         )}
       </div>
@@ -120,8 +144,10 @@ export default function TugArena({
       <div className="tow-arena__caption">
         <span className="tow-arena__caption-pill">🪢 Rope at {position}%</span>
         <span className="tow-arena__caption-text">
-          {leader === 'center' && 'Right in the middle — pull together!'}
-          {leader === 'blue' && `${blueName} is pulling ahead!`}
+          {leader === 'center' &&
+            (solo ? 'Right in the middle — pull!' : 'Right in the middle — pull together!')}
+          {leader === 'blue' &&
+            (solo ? "You're pulling ahead!" : `${blueName} is pulling ahead!`)}
           {leader === 'red' && `${redName} is pulling ahead!`}
         </span>
       </div>

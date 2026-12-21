@@ -44,8 +44,9 @@ export default function MyProgress() {
           </span>
           <h1>My Progress</h1>
           <p>
-            Every word you spell, fruit you catch and rope you pull adds a little sparkle to your
-            adventure. Come back any time — each game keeps its own progress saved right here.
+            Every word you spell, fruit you catch, rope you pull and clue you mix adds a little
+            sparkle to your adventure. Come back any time — each game keeps its own progress saved
+            right here.
           </p>
         </div>
       </section>

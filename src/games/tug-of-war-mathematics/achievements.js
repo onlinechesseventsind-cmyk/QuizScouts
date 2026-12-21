@@ -15,10 +15,11 @@ export const TUG_ACHIEVEMENTS = [
   {
     id: 'tug-first-win',
     name: 'Winning Pull',
-    description: 'Win a match with either team.',
+    description: 'Win a match with a team, as a pair or solo.',
     emoji: '🏆',
     tint: '#fff4cf',
-    check: (progress) => (progress.blueWins ?? 0) + (progress.redWins ?? 0) >= 1,
+    check: (progress) =>
+      (progress.blueWins ?? 0) + (progress.redWins ?? 0) + (progress.soloWins ?? 0) >= 1,
   },
   {
     id: 'tug-perfect-round',

@@ -44,7 +44,7 @@ const STEPS = [
   {
     number: 3,
     title: 'Play and learn',
-    text: 'Catch fruit, tap letters or pull the rope to solve each puzzle.',
+    text: 'Catch fruit, tap letters, pull the rope or mix emoji clues to solve each puzzle.',
   },
   { number: 4, title: 'Collect rewards', text: 'Earn stars, coins and new badges.' },
 ];

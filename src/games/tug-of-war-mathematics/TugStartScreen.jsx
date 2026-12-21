@@ -11,7 +11,7 @@ import TugArena from './TugArena';
 import TugTopBar from './TugTopBar';
 
 const HIGHLIGHTS = [
-  { icon: Users, label: 'Two teams, one rope' },
+  { icon: Users, label: '2 teams, 2 players or solo' },
   { icon: Brain, label: '4 difficulty levels' },
   { icon: Sparkles, label: '5 maths categories' },
   { icon: Clock3, label: 'Optional round timer' },
@@ -33,7 +33,7 @@ export default function TugStartScreen({
       <main className="tow-home">
         <div className="tow-home__intro">
           <span className="tow-chip tow-chip--sun">
-            <Sparkles size={15} aria-hidden="true" /> Maths adventure · Two teams
+            <Sparkles size={15} aria-hidden="true" /> Maths adventure · 1 or 2 players
           </span>
           <h1 className="tow-home__title">
             <span>TUG OF WAR:</span> <span>MATHEMATICS</span>
@@ -42,8 +42,9 @@ export default function TugStartScreen({
             Think Fast. Solve Smart. Pull Together. Win Together!
           </p>
           <p className="tow-home__text">
-            Answer the same maths question together, pull the rope towards your side and
-            celebrate as a team — no one sits out!
+            Answer the maths question, pull the rope towards your side and celebrate — play as
+            two teams, go head-to-head with a friend, or take on the friendly Rope Monster all
+            by yourself!
           </p>
 
           <div className="tow-home__actions">

@@ -56,7 +56,8 @@ export default function HowToPlayModal({ onClose }) {
         <span className="tow-eyebrow">Simple rules</span>
         <h2 id="tow-howto-title">How to Play</h2>
         <p className="tow-modal__lead">
-          Two teams, one rope and lots of happy maths practice. Here is how it works:
+          Two teams, two players or a solo tug against the Rope Monster — one rope and lots of
+          happy maths practice. Here is how it works:
         </p>
 
         <ol className="tow-howto__steps">
@@ -74,11 +75,18 @@ export default function HowToPlayModal({ onClose }) {
         </ol>
 
         <p className="tow-howto__note">
-          A wrong answer locks that team for the round — the answer stays hidden while the
-          other team can still type an answer and win it. When the round ends, the question
-          fills in the correct answer. If neither team answers correctly, the rope stays still
-          and the next question appears right away. A grown-up can switch the round timer on or
-          off before the match starts.
+          <strong>Two teams or two players:</strong> a wrong answer locks that side for the round
+          — the answer stays hidden while the other side can still type an answer and win it.
+          When the round ends, the question fills in the correct answer. If neither side answers
+          correctly, the rope stays still and the next question appears right away.
+        </p>
+        <p className="tow-howto__note">
+          <strong>Playing solo?</strong> Choose Single Player on the setup screen. There is one
+          panel and one question at a time: a correct answer pulls the rope 10% towards your
+          side, while a wrong answer or time-out lets the friendly Rope Monster pull it 10% the
+          other way. Pull the rope all the way to your side — or have the higher score when the
+          rounds finish — to win. A grown-up can switch the round timer on or off before the
+          match starts.
         </p>
 
         <button type="button" className="tow-btn tow-btn--primary tow-btn--wide" onClick={onClose}>

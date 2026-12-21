@@ -39,6 +39,8 @@ export function createDefaultTugProgress() {
     blueWins: 0,
     redWins: 0,
     draws: 0,
+    soloGames: 0,
+    soloWins: 0,
     totalCorrect: 0,
     totalWrong: 0,
     totalRounds: 0,
@@ -70,6 +72,7 @@ function normalizeRecentMatch(item) {
   const difficulty = DIFFICULTY_IDS.includes(item.difficulty) ? item.difficulty : 'easy';
   const category = CATEGORY_IDS.includes(item.category) ? item.category : 'mixed';
   const modeId = MODE_IDS.includes(item.modeId) ? item.modeId : 'two-teams';
+  const solo = modeId === 'single-player' || item.solo === true;
   const rawRope = Number(item.ropePosition);
 
   return {
@@ -83,8 +86,9 @@ function normalizeRecentMatch(item) {
     difficulty,
     category,
     modeId,
-    blueName: safeText(item.blueName, 'Blue Team'),
-    redName: safeText(item.redName, 'Red Team'),
+    solo,
+    blueName: safeText(item.blueName, solo ? 'Player' : 'Blue Team'),
+    redName: safeText(item.redName, solo ? 'Rope Monster' : 'Red Team'),
     blueScore: toCount(item.blueScore),
     redScore: toCount(item.redScore),
     totalCorrect: toCount(item.totalCorrect),
@@ -109,6 +113,8 @@ export function normalizeTugProgress(saved) {
     blueWins: toCount(saved.blueWins),
     redWins: toCount(saved.redWins),
     draws: toCount(saved.draws),
+    soloGames: toCount(saved.soloGames),
+    soloWins: toCount(saved.soloWins),
     totalCorrect: toCount(saved.totalCorrect),
     totalWrong: toCount(saved.totalWrong),
     totalRounds: toCount(saved.totalRounds),
@@ -177,17 +183,21 @@ export function recordMatch(state, payload = {}) {
     : state.lastDifficulty;
   const category = CATEGORY_IDS.includes(payload.category) ? payload.category : state.lastCategory;
   const modeId = MODE_IDS.includes(payload.modeId) ? payload.modeId : state.lastMode;
+  const isSolo = modeId === 'single-player' || payload.solo === true;
   const blueScore = toCount(payload.blueScore);
   const redScore = toCount(payload.redScore);
-  const totalCorrect = Math.max(toCount(payload.totalCorrect), blueScore + redScore);
+  const totalCorrect = isSolo
+    ? Math.max(toCount(payload.totalCorrect), blueScore)
+    : Math.max(toCount(payload.totalCorrect), blueScore + redScore);
   const totalWrong = toCount(payload.totalWrong);
   const roundsPlayed = toCount(payload.roundsPlayed);
   const perfectRounds = toCount(payload.perfectRounds);
   const winBy = winner === 'draw' ? 'draw' : payload.winBy === 'rope' ? 'rope' : 'rounds';
   const rawRope = Number(payload.ropePosition);
   const ropePosition = Number.isFinite(rawRope) ? clampRope(rawRope) : 50;
-  const blueName = safeText(payload.blueName, 'Blue Team');
-  const redName = safeText(payload.redName, 'Red Team');
+  const blueName = safeText(payload.blueName, isSolo ? 'Player' : 'Blue Team');
+  const redName = safeText(payload.redName, isSolo ? 'Rope Monster' : 'Red Team');
+  const playerWon = isSolo ? winner === 'blue' : winner !== 'draw';
   const counts = {
     ...emptyDifficultyCounts(),
     ...(state.difficultyCounts ?? {}),
@@ -202,6 +212,7 @@ export function recordMatch(state, payload = {}) {
     difficulty,
     category,
     modeId,
+    solo: isSolo,
     blueName,
     redName,
     blueScore,
@@ -219,16 +230,17 @@ export function recordMatch(state, payload = {}) {
     lastCategory: category,
     lastMode: modeId,
     gamesPlayed: toCount(state.gamesPlayed) + 1,
-    blueWins: toCount(state.blueWins) + (winner === 'blue' ? 1 : 0),
-    redWins: toCount(state.redWins) + (winner === 'red' ? 1 : 0),
-    draws: toCount(state.draws) + (winner === 'draw' ? 1 : 0),
+    blueWins: toCount(state.blueWins) + (!isSolo && winner === 'blue' ? 1 : 0),
+    redWins: toCount(state.redWins) + (!isSolo && winner === 'red' ? 1 : 0),
+    draws: toCount(state.draws) + (!isSolo && winner === 'draw' ? 1 : 0),
+    soloGames: toCount(state.soloGames) + (isSolo ? 1 : 0),
+    soloWins: toCount(state.soloWins) + (isSolo && playerWon ? 1 : 0),
     totalCorrect: toCount(state.totalCorrect) + totalCorrect,
     totalWrong: toCount(state.totalWrong) + totalWrong,
     totalRounds: toCount(state.totalRounds) + roundsPlayed,
     perfectRounds: toCount(state.perfectRounds) + perfectRounds,
-    ropeWins: toCount(state.ropeWins) + (winBy === 'rope' && winner !== 'draw' ? 1 : 0),
-    expertWins:
-      toCount(state.expertWins) + (difficulty === 'expert' && winner !== 'draw' ? 1 : 0),
+    ropeWins: toCount(state.ropeWins) + (winBy === 'rope' && playerWon ? 1 : 0),
+    expertWins: toCount(state.expertWins) + (difficulty === 'expert' && playerWon ? 1 : 0),
     bestScore: Math.max(toCount(state.bestScore), blueScore, redScore),
     bestCorrectInMatch: Math.max(toCount(state.bestCorrectInMatch), totalCorrect),
     difficultyCounts: counts,
@@ -249,6 +261,8 @@ export function recordMatch(state, payload = {}) {
     blueWins: next.blueWins,
     redWins: next.redWins,
     draws: next.draws,
+    soloGames: next.soloGames,
+    soloWins: next.soloWins,
     bestScore: next.bestScore,
     totalCorrect: next.totalCorrect,
     totalWrong: next.totalWrong,

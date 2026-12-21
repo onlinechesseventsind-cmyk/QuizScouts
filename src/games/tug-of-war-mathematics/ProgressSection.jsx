@@ -28,6 +28,8 @@ export default function TugProgressSection({ game, progress }) {
     { emoji: '🔵', label: 'Blue Team wins', value: progress.blueWins, tone: 'sky' },
     { emoji: '🔴', label: 'Red Team wins', value: progress.redWins, tone: 'coral' },
     { emoji: '🤝', label: 'Friendly draws', value: progress.draws, tone: 'leaf' },
+    { emoji: '🧑', label: 'Solo matches', value: progress.soloGames, tone: 'violet' },
+    { emoji: '🌟', label: 'Solo wins', value: progress.soloWins, tone: 'sun' },
     { emoji: '✅', label: 'Correct answers', value: progress.totalCorrect, tone: 'leaf' },
     { emoji: '🎯', label: 'Rounds played', value: progress.totalRounds, tone: 'sun' },
     { emoji: '🏆', label: 'Best match score', value: progress.bestScore, tone: 'sun' },
@@ -161,6 +163,36 @@ export default function TugProgressSection({ game, progress }) {
             {progress.recentMatches.map((match) => {
               const difficulty = getDifficulty(match.difficulty);
               const category = getCategory(match.category);
+              const isSolo = match.modeId === 'single-player' || match.solo === true;
+              if (isSolo) {
+                return (
+                  <li key={match.id} className="tow-recent-item">
+                    <span
+                      className="tow-recent-item__dot tow-recent-item__dot--solo"
+                      aria-hidden="true"
+                    />
+                    <div className="tow-recent-item__text">
+                      <strong>
+                        {match.winner === 'blue'
+                          ? `🏆 ${match.blueName} won the solo tug!`
+                          : match.winner === 'red'
+                            ? `👹 ${match.redName} won the solo tug`
+                            : `🤝 Friendly solo draw · ${match.blueName} ${match.blueScore} – ${match.redScore} ${match.redName}`}
+                      </strong>
+                      <span>
+                        {difficulty.emoji} {difficulty.name} · {category.emoji} {category.name} ·
+                        Single Player · {match.roundsPlayed}{' '}
+                        {match.roundsPlayed === 1 ? 'round' : 'rounds'} · Rope at{' '}
+                        {match.ropePosition}% · {formatShortDate(match.date)}
+                      </span>
+                    </div>
+                    <span className="tow-recent-item__score">
+                      <Star size={15} fill="currentColor" aria-hidden="true" />{' '}
+                      {match.totalCorrect} correct
+                    </span>
+                  </li>
+                );
+              }
               const isDraw = match.winner === 'draw';
               const winnerName = match.winner === 'blue' ? match.blueName : match.redName;
               return (
